@@ -6,7 +6,7 @@ mod resolve;
 pub mod target;
 
 pub use firewall::Finding;
-pub use model::{Connection, Endpoint, Exposure, Model, NamedEndpoint, INTERNET, LAN};
+pub use model::{Connection, Endpoint, Exposure, Model, INTERNET, LAN};
 pub use networks::{by_id, Network, Route};
 
 use crate::facts::Facts;
@@ -21,10 +21,6 @@ pub fn build(facts: &Facts) -> Result<Model> {
         exposed: exposed(facts),
         ..Model::default()
     };
-    for x in model.exposed.iter_mut().filter(|x| x.scope.is_none()) {
-        x.via = firewall::reach(facts, &nets, &x.host, x.port, x.udp);
-        x.scope = networks::widest(&nets, &x.via);
-    }
     let book = resolve::Book::new(facts, &model.exposed);
     for (host, h) in &facts.hosts {
         let topo = h.topology();
@@ -42,14 +38,18 @@ pub fn build(facts: &Facts) -> Result<Model> {
                             reason,
                         }
                     })?;
-                if let Some(name) = &c.name {
-                    model.named.push(NamedEndpoint {
-                        name: name.clone(),
-                        port: c.port,
+                if let (Some(name), Some(port)) = (&c.name, c.port) {
+                    let x = Exposure {
+                        host: host.clone(),
+                        unit: Some(unit.clone()),
+                        name: Some(name.clone()),
+                        port,
+                        udp: false,
                         scope: c.scope.or_else(|| topo.scope_of(Some(unit))),
-                        node: node.clone(),
-                        target: to.clone(),
-                    });
+                        via: Vec::new(),
+                        targets: Vec::new(),
+                    };
+                    front(&mut model.exposed, x, &to);
                 }
                 let port = target::Target::parse(&c.to).and_then(|t| t.port);
                 let port = port.or_else(|| sole_port(facts, &to));
@@ -62,6 +62,10 @@ pub fn build(facts: &Facts) -> Result<Model> {
                 });
             }
         }
+    }
+    for x in model.exposed.iter_mut().filter(|x| x.scope.is_none()) {
+        x.via = firewall::reach(facts, &nets, &x.host, x.port, x.udp);
+        x.scope = networks::widest(&nets, &x.via);
     }
     let audit = firewall::Audit {
         facts,
@@ -79,6 +83,18 @@ pub fn build(facts: &Facts) -> Result<Model> {
     model.networks = nets;
     model.routes = routes;
     Ok(model)
+}
+
+fn front(exposed: &mut Vec<Exposure>, x: Exposure, to: &Endpoint) {
+    let same = |e: &Exposure| e.node() == x.node() && e.name == x.name && e.port == x.port;
+    let i = exposed.iter().position(same).unwrap_or_else(|| {
+        exposed.push(x);
+        exposed.len() - 1
+    });
+    let targets = &mut exposed[i].targets;
+    if !targets.contains(to) {
+        targets.push(to.clone());
+    }
 }
 
 fn sole_port(facts: &Facts, to: &Endpoint) -> Option<u32> {
@@ -116,6 +132,7 @@ fn exposed(facts: &Facts) -> Vec<Exposure> {
                 udp: e.udp,
                 scope: e.scope.or_else(|| topo.scope_of(unit)),
                 via: Vec::new(),
+                targets: Vec::new(),
             }));
         }
     }

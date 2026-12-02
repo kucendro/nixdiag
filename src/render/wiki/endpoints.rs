@@ -2,14 +2,15 @@ use super::{code, table, Page, Wiki};
 use crate::conf::files::page;
 use crate::facts::Scope;
 use crate::text::wiki::{endpoints as t, NONE};
-use crate::topology::{Endpoint, INTERNET};
+use crate::topology::{Endpoint, Exposure, INTERNET};
 use anyhow::Result;
+use itertools::Itertools;
 use std::iter::once;
 
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 struct Row {
     endpoint: String,
-    port: Option<u32>,
+    port: u32,
     udp: bool,
     scope: String,
     host: String,
@@ -24,9 +25,9 @@ impl Row {
             return code(&self.endpoint);
         }
         let (scheme, port) = match self.port {
-            Some(80) => (t::HTTP, String::new()),
-            Some(443) | None => (t::HTTPS, String::new()),
-            Some(p) => (t::HTTP, format!(":{p}")),
+            80 => (t::HTTP, String::new()),
+            443 => (t::HTTPS, String::new()),
+            p => (t::HTTP, format!(":{p}")),
         };
         t::link(&self.endpoint, scheme, &port)
     }
@@ -34,18 +35,22 @@ impl Row {
     fn cells(self) -> [String; 6] {
         let lock = if self.locked { t::LOCK } else { "" }.into();
         let name = self.name();
-        let port = self.port.map_or(NONE.into(), |p| p.to_string());
-        let port = port + if self.udp { t::UDP } else { "" };
+        let port = self.port.to_string() + if self.udp { t::UDP } else { "" };
         [lock, name, port, self.scope, self.host, self.service]
     }
 }
 
-fn scope(s: Option<Scope>) -> String {
-    s.map_or(NONE, Scope::label).into()
-}
-
-fn locked(s: Option<Scope>) -> bool {
-    s == Some(Scope::Mesh)
+fn service(x: &Exposure) -> String {
+    if x.targets.is_empty() {
+        return x.unit.as_deref().unwrap_or(NONE).into();
+    }
+    x.targets
+        .iter()
+        .map(|e| match e {
+            Endpoint::Unit(_, s) | Endpoint::Host(s) | Endpoint::Network(s) => s.as_str(),
+            Endpoint::Internet => INTERNET,
+        })
+        .join(", ")
 }
 
 pub(super) struct Endpoints;
@@ -68,35 +73,18 @@ impl Page for Endpoints {
 }
 
 fn rows(w: &Wiki) -> Vec<Row> {
-    let exposed = w.model.exposed.iter().map(|x| Row {
+    let rows = w.model.ingress().map(|x| Row {
         endpoint: x
             .name
             .clone()
             .unwrap_or_else(|| t::unnamed(&x.host, x.port)),
-        port: Some(x.port),
+        port: x.port,
         udp: x.udp,
-        scope: scope(x.scope),
+        scope: x.scope.map_or(NONE, Scope::label).into(),
         host: x.host.clone(),
-        service: x.unit.as_deref().unwrap_or(NONE).into(),
+        service: service(x),
         named: x.name.is_some(),
-        locked: locked(x.scope),
+        locked: x.scope == Some(Scope::Mesh),
     });
-    let named = w.model.named.iter().filter_map(|ne| {
-        Some(Row {
-            endpoint: ne.name.clone(),
-            port: ne.port,
-            udp: false,
-            scope: scope(ne.scope),
-            host: ne.node.host()?.into(),
-            service: match &ne.target {
-                Endpoint::Unit(_, s) | Endpoint::Host(s) | Endpoint::Network(s) => s.clone(),
-                Endpoint::Internet => INTERNET.into(),
-            },
-            named: true,
-            locked: locked(ne.scope),
-        })
-    });
-    let mut rows: Vec<Row> = exposed.chain(named).collect();
-    rows.sort();
-    rows
+    rows.sorted().collect()
 }

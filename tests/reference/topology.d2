@@ -22,7 +22,6 @@ direction: down
 }
 "net hs.ts.example": "hs.ts.example\n100.64.0.0/10\nfd7a:115c:a1e0::/48" {class: net-mesh}
 ":internet": "🌐 Internet" {class: net-public}
-"net hs.ts.example" -> "location home"."tom"."grafana": "grafana.ts.example :3000" {class: mesh}
 "net hs.ts.example" -> "location home"."jerry"."nginx": "grafana.ts.example :443" {class: mesh}
 ":internet" -> "location home"."jerry"."nginx": "hs.ts.example :443" {class: public}
 "location home"."jerry"."nginx" -> "location home"."tom"."grafana": "grafana :3000" {class: flow}

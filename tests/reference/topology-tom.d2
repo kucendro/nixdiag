@@ -11,12 +11,10 @@ direction: down
   "openssh": "openssh\nremote access\n22/tcp" {class: infra}
   "tailscale": "tailscale\nmesh node" {class: infra}
 }
-"net hs.ts.example": "hs.ts.example\n100.64.0.0/10\nfd7a:115c:a1e0::/48" {class: net-mesh}
 "jerry/nginx": "jerry / nginx" {
   class: ghost
   link: "./hosts.html#host-jerry"
 }
-"net hs.ts.example" -> "tom"."grafana": "grafana.ts.example :3000" {class: mesh}
 "jerry/nginx" -> "tom"."grafana": "grafana :3000" {class: flow}
 "tom"."grafana" -> "tom"."exporter": "scrapes" {class: mgmt}
 "tom"."tailscale" -> "jerry/nginx": "mesh" {class: control}

@@ -156,7 +156,7 @@ impl<'a> View<'a> {
             }
         }
         let nets = &model.networks;
-        let exposed = model.exposed.iter().flat_map(|x| {
+        let ingress = model.ingress().flat_map(|x| {
             let clouds = match x.via.as_slice() {
                 [] => Cloud::around(nets, &x.host, x.scope),
                 via => Cloud::of(nets, via),
@@ -167,20 +167,10 @@ impl<'a> View<'a> {
                 label: t::expose(x.name.as_deref(), Some(x.port), x.udp),
             })
         });
-        let named = model.named.iter().flat_map(|ne| {
-            let host = ne.node.host().unwrap_or_default();
-            Cloud::around(nets, host, ne.scope)
-                .into_iter()
-                .map(|net| Ingress {
-                    net,
-                    node: Target::of(&ne.node, nets),
-                    label: t::expose(Some(&ne.name), ne.port, false),
-                })
-        });
         View {
             facts,
             hosts,
-            ingress: exposed.chain(named).collect(),
+            ingress: ingress.collect(),
             networks: &model.networks,
             routes: &model.routes,
             locations: &model.locations,

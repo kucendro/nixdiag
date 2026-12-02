@@ -45,9 +45,13 @@ anything else `public` when the firewall opens the port.
 | `names` | fqdns | what the unit answers to |
 | `ports` | ports | what it listens on |
 | `expose` | `{ port, udp, scope, name }` | Endpoints row; an edge from the internet, or from the host's `lan` or `mesh` networks |
-| `connections` | `{ to, label, name, port, scope, plane }` | outbound edges; `name` adds an Endpoints row |
+| `connections` | `{ to, label, name, port, scope, plane }` | outbound edges; `name` with `port` is an expose naming the units behind it |
 
 `nixdiag.description`, `scope`, `names`, `expose`: the same for the host.
+
+A host that exposes a name and forwards it to another host's port owns that
+name. An expose of the same name on that port is its backend: left off the
+Endpoints page and the ingress edges.
 
 `plane` is `data` (default), `control` or `mgmt`: control is infrastructure
 coordinating itself, a mesh node talking to its server; mgmt is you operating
