@@ -113,3 +113,44 @@ fn addresses_and_names_resolve_at_the_source_location_first() {
     let err = format!("{:#}", resolve("lan", None).unwrap_err());
     assert!(err.contains("several locations"), "{err}");
 }
+
+#[test]
+fn a_vhost_is_one_endpoint_hidden_behind_a_proxy_publishing_its_name() {
+    let vhost = |to: &str| json!({ "to": to, "name": "app.x", "port": 8971 });
+    let nas = host(
+        eth0("192.168.1.20/24"),
+        json!({
+            "nginx": { "ports": [8971], "connections": [
+                vhost("http://127.0.0.1:5000"),
+                vhost("http://127.0.0.1:5001")
+            ] },
+            "app": { "ports": [5000, 5001] }
+        }),
+        json!({}),
+    );
+    let edge = host(
+        eth0("192.168.1.10/24"),
+        json!({ "nginx": {
+            "expose": [{ "port": 443, "name": "app.x" }],
+            "connections": [{ "to": "http://nas:8971" }]
+        } }),
+        json!({}),
+    );
+    let model = |hosts: Value| {
+        let facts: Facts = serde_json::from_value(json!({ "schema": 4, "hosts": hosts })).unwrap();
+        build(&facts).unwrap()
+    };
+    let alone = model(json!({ "nas": nas.clone() }));
+    let [x] = alone.exposed.as_slice() else {
+        panic!("{:?}", alone.exposed)
+    };
+    assert_eq!(x.targets, [Endpoint::Unit("nas".into(), "app".into())]);
+    assert_eq!(x.scope, Some(crate::facts::Scope::Lan));
+    assert_eq!(alone.ingress().count(), 1);
+    let proxied = model(json!({ "nas": nas, "edge": edge }));
+    let shown: Vec<_> = proxied
+        .ingress()
+        .map(|x| (x.host.as_str(), x.port))
+        .collect();
+    assert_eq!(shown, [("edge", 443)]);
+}

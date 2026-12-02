@@ -33,15 +33,6 @@ pub struct Connection {
 }
 
 #[derive(Debug)]
-pub struct NamedEndpoint {
-    pub name: String,
-    pub port: Option<u32>,
-    pub scope: Option<Scope>,
-    pub node: Endpoint,
-    pub target: Endpoint,
-}
-
-#[derive(Debug)]
 pub struct Exposure {
     pub host: String,
     pub unit: Option<String>,
@@ -50,6 +41,7 @@ pub struct Exposure {
     pub udp: bool,
     pub scope: Option<Scope>,
     pub via: Vec<String>,
+    pub targets: Vec<Endpoint>,
 }
 
 impl Exposure {
@@ -65,9 +57,29 @@ impl Exposure {
 pub struct Model {
     pub exposed: Vec<Exposure>,
     pub connections: Vec<Connection>,
-    pub named: Vec<NamedEndpoint>,
     pub networks: Vec<Network>,
     pub routes: Vec<Route>,
     pub locations: IndexMap<String, String>,
     pub findings: IndexMap<String, Vec<Finding>>,
+}
+
+impl Model {
+    pub fn ingress(&self) -> impl Iterator<Item = &Exposure> {
+        self.exposed.iter().filter(|x| !self.behind_proxy(x))
+    }
+
+    fn behind_proxy(&self, x: &Exposure) -> bool {
+        if x.name.is_none() {
+            return false;
+        }
+        let proxies = self
+            .exposed
+            .iter()
+            .filter(|p| p.host != x.host && p.name == x.name);
+        proxies.map(Exposure::node).any(|from| {
+            self.connections.iter().any(|c| {
+                c.from == from && c.to.host() == Some(x.host.as_str()) && c.port == Some(x.port)
+            })
+        })
+    }
 }
