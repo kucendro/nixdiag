@@ -2,8 +2,13 @@
 rec {
   loopback = host: lib.hasPrefix "127." host || host == "localhost" || host == "::1";
 
-  url =
-    s:
+  url = urlOn {
+    http = 80;
+    https = 443;
+  };
+
+  urlOn =
+    defaults: s:
     let
       authority = builtins.head (lib.splitString "/" (lib.last (lib.splitString "://" s)));
       m = builtins.match "(\\[[^]]*]|[^:]*)(:([0-9]+))?" authority;
@@ -16,9 +21,9 @@ rec {
         if port != null then
           lib.toInt port
         else if lib.hasPrefix "https://" s then
-          443
+          defaults.https
         else
-          80;
+          defaults.http;
     };
 
   flagValues =

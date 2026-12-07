@@ -23,7 +23,8 @@ on 443 to the internet, and the connection between them. Override with
 | Adapter | Reads | Gives |
 |---|---|---|
 | `nginx` | vhost `forceSSL`, `addSSL`, `onlySSL`, `listen`, `listenAddresses`, `proxyPass`; firewall | names, ports; a literal `proxyPass` is a connection, any other vhost an expose |
-| `caddy` | vhost `hostName`, `serverAliases`, `listenAddresses`, `extraConfig`; firewall | names, ports from each site address; a literal `reverse_proxy` upstream is a connection, any other site an expose |
+| `caddy` | vhost `hostName`, `serverAliases`, `listenAddresses`, `extraConfig`; `globalConfig`; firewall | names, ports from each site address, a portless one on `http_port` or `https_port`, bound to `default_bind`, no redirect port under `auto_https off` or `disable_redirects`; a literal `reverse_proxy` upstream is a connection, any other site an expose |
+| `kanidm` | `server.settings.bindaddress`, `ldapbindaddress`, `origin` | ports; name from `origin` when the web port binds beyond loopback |
 | `headscale` | `port`, `settings.server_url`, `settings.prefixes` | port; name and tailnet from a non-loopback `server_url`, the tailnet named after it |
 | `tailscale` | `extraUpFlags`, `extraSetFlags`, `interfaceName` | `--login-server` is a control connection to it, else `internet`; the interface on that server's tailnet, routing `--advertise-routes` and, with `--advertise-exit-node`, the internet; nothing where the flag options do not exist (nix-darwin) |
 | `grafana` | `settings.server.http_port`, `settings.server.domain` | port, name |
