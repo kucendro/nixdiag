@@ -2,16 +2,19 @@
 let
   vhost = leaf: [ "services.caddy.virtualHosts.<name>.${leaf}" ];
   words = s: builtins.filter (w: builtins.isString w && w != "") (builtins.split "[ ,\t]+" s);
-  site =
-    address:
-    let
-      plain = lib.hasPrefix "http://" address;
-      u = helpers.url (if lib.hasInfix "://" address then address else "https://${address}");
-    in
-    {
-      inherit (u) host port;
-      redirect = !plain && u.host != "" && u.port != 80;
-    };
+  directive =
+    text: name:
+    lib.concatMap (m: words (builtins.head m)) (
+      builtins.filter builtins.isList (
+        builtins.split "\n[ \t]*${name}[ \t]+([^\n]*)" "\n${if text == null then "" else text}"
+      )
+    );
+  number =
+    fallback: ws:
+    if ws != [ ] && builtins.match "[0-9]+" (builtins.head ws) != null then
+      lib.toInt (builtins.head ws)
+    else
+      fallback;
   upstreams =
     text:
     let
@@ -47,6 +50,7 @@ in
     aliases = vhost "serverAliases";
     listen = vhost "listenAddresses";
     extraConfig = vhost "extraConfig";
+    global = [ "services.caddy.globalConfig" ];
     firewall = [ "networking.firewall.enable" ];
     tcp = [ "networking.firewall.allowedTCPPorts" ];
   };
@@ -57,10 +61,28 @@ in
       aliases,
       listen,
       extraConfig,
+      global,
       firewall,
       tcp,
     }:
     let
+      setting = directive global;
+      defaults = {
+        http = number 80 (setting "http_port");
+        https = number 443 (setting "https_port");
+      };
+      redirects = !lib.any (w: w == "off" || w == "disable_redirects") (setting "auto_https");
+      binds = if setting "default_bind" == [ ] then [ "0.0.0.0" ] else setting "default_bind";
+      site =
+        address:
+        let
+          plain = lib.hasPrefix "http://" address;
+          u = helpers.urlOn defaults (if lib.hasInfix "://" address then address else "https://${address}");
+        in
+        {
+          inherit (u) host port;
+          redirect = redirects && !plain && u.host != "" && u.port != defaults.http;
+        };
       vhosts = builtins.attrNames (if hostName == null then { } else hostName);
       sites = v: map site (words hostName.${v} ++ aliases.${v});
       primary = v: builtins.head (sites v);
@@ -68,9 +90,9 @@ in
       name = v: if named (primary v) then (primary v).host else null;
       entry = v: (primary v).port;
       open = port: firewall == false || builtins.elem port (if tcp == null then [ ] else tcp);
-      addrs = v: if listen.${v} == [ ] then [ "0.0.0.0" ] else listen.${v};
+      addrs = v: if listen.${v} == [ ] then binds else listen.${v};
       scope = v: helpers.scopeOf (open (entry v)) (addrs v);
-      listens = s: [ s.port ] ++ lib.optional s.redirect 80;
+      listens = s: [ s.port ] ++ lib.optional s.redirect defaults.http;
       label =
         v: to:
         let
@@ -107,6 +129,19 @@ in
 
     minimum.services.caddy.virtualHosts."http://plain.test".useACMEHost = null;
 
-    probe.extraConfig."http://plain.test" = "reverse_proxy http://mon:3000";
+    probe = {
+      global = ''
+        default_bind 127.0.0.1
+        http_port 8081
+        https_port 8443
+      '';
+      extraConfig = {
+        "http://plain.test" = "reverse_proxy http://mon:3000";
+        "secure.test" = ''
+          tls /etc/vm/cert.pem /etc/vm/key.pem
+          respond "secure"
+        '';
+      };
+    };
   };
 }
