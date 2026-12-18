@@ -2,7 +2,7 @@
 
 _Generated from the configuration as of 2026-09-21 14:13 UTC, `0123abc`._
 
-🔒 Under VPN
+🔒 VPN
 
 | 🔒 | Endpoint                                           | Port | Scope  | Host  | Service   |
 |----|----------------------------------------------------|------|--------|-------|-----------|

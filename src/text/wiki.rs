@@ -193,7 +193,7 @@ pub mod endpoints {
     }
 
     pub fn hint() -> String {
-        format!("{LOCK} Under VPN")
+        format!("{LOCK} VPN")
     }
 }
 
