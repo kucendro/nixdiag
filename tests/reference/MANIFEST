@@ -12,6 +12,7 @@ docs      wiki/src/SUMMARY.md
 docs      wiki/src/hosts.md
 docs      wiki/src/host-jerry.md
 docs      wiki/src/host-tom.md
+docs      wiki/src/services.md
 docs      wiki/src/endpoints.md
 docs      wiki/src/firewall.md
 docs      wiki/src/inputs.md

@@ -213,11 +213,10 @@ pub mod firewall {
 
 pub mod services {
     pub const TITLE: &str = "Services";
-    pub const HEAD: [&str; 3] = ["Service", "Hosts", "Defined in"];
-
-    pub fn name(name: &str) -> String {
-        format!("**{name}**")
-    }
+    pub const SERVICE: &str = "Service";
+    pub const EVERYWHERE: &str = "## On every host";
+    pub const SOME: &str = "## On some hosts";
+    pub const ON: &str = "●";
 
     pub fn unit(name: &str, description: &str) -> String {
         format!("## {name}\n\n{description}")
