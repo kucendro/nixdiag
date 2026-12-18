@@ -13,7 +13,7 @@ direction: down
 }
 "jerry/nginx": "jerry / nginx" {
   class: ghost
-  link: "./hosts.html#host-jerry"
+  link: "./host-jerry.html"
 }
 "jerry/nginx" -> "tom"."grafana": "grafana :3000" {class: flow}
 "tom"."grafana" -> "tom"."exporter": "scrapes" {class: mgmt}

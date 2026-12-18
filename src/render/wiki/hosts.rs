@@ -1,4 +1,4 @@
-use super::{code, codes, diagram, repo_services, size_paths, table, Page, Wiki};
+use super::{code, codes, diagram, repo_services, size_paths, table, Child, Page, Wiki};
 use crate::closures::Closures;
 use crate::conf::files::diagram::{modules, topology};
 use crate::conf::files::page;
@@ -30,26 +30,51 @@ impl Page for Hosts {
     }
 
     fn body(&self, w: &Wiki) -> Result<Option<Vec<String>>> {
-        let mut o = Vec::new();
-        for (host, f) in &w.facts.hosts {
-            let location = w.model.locations.get(host).map_or(NONE, String::as_str);
-            let findings = w
-                .firewall
-                .then(|| w.model.findings.get(host).map_or(0, Vec::len));
+        let rows = w
+            .facts
+            .hosts
+            .keys()
+            .map(|host| [link(host, &page::host(host)), location(w, host).into()]);
+        Ok(Some(vec![table(t::INDEX_HEAD, rows)]))
+    }
+
+    fn children(&self, w: &Wiki) -> Vec<Child> {
+        let page = |(host, f): (&String, &Host)| {
+            let mut o = Vec::new();
             match f {
                 Host::Nixos(n) => {
-                    host_nixos(&mut o, host, n, location, findings, w.repo, w.closures)
+                    let findings = w
+                        .firewall
+                        .then(|| w.model.findings.get(host).map_or(0, Vec::len));
+                    host_nixos(
+                        &mut o,
+                        host,
+                        n,
+                        location(w, host),
+                        findings,
+                        w.repo,
+                        w.closures,
+                    )
                 }
-                Host::Darwin(d) => host_darwin(&mut o, host, d, location),
+                Host::Darwin(d) => host_darwin(&mut o, d, location(w, host)),
             }
             for (title, stem) in [(t::TOPOLOGY, topology(host)), (t::MODULES, modules(host))] {
                 if let Some(board) = diagram(w, &stem) {
                     o.extend([title.into(), board]);
                 }
             }
-        }
-        Ok(Some(o))
+            Child {
+                title: host.clone(),
+                file: page::host_file(host),
+                body: o,
+            }
+        };
+        w.facts.hosts.iter().map(page).collect()
     }
+}
+
+fn location<'a>(w: &'a Wiki, host: &str) -> &'a str {
+    w.model.locations.get(host).map_or(NONE, String::as_str)
 }
 
 fn host_nixos(
@@ -62,7 +87,6 @@ fn host_nixos(
     closures: Option<&Closures>,
 ) {
     let svcs = repo_services(&f.base, repo);
-    o.push(t::nixos(host, &page::anchor(host)));
     o.extend(f.base.description.clone());
 
     let platform = if f.platform.is_empty() {
@@ -130,8 +154,7 @@ fn interface((name, i): (&String, &Interface)) -> [String; 4] {
     ]
 }
 
-fn host_darwin(o: &mut Vec<String>, host: &str, f: &DarwinHost, location: &str) {
-    o.push(t::darwin(host, &page::anchor(host)));
+fn host_darwin(o: &mut Vec<String>, f: &DarwinHost, location: &str) {
     o.push(
         f.base
             .description

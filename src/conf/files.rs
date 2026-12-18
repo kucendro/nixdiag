@@ -36,12 +36,12 @@ pub mod page {
     pub const CLOSURES: &str = "closures.md";
     pub const FIREWALL: &str = "firewall.md";
 
-    pub fn anchor(host: &str) -> String {
-        format!("host-{host}")
+    pub fn host_file(host: &str) -> String {
+        format!("host-{host}.md")
     }
 
     pub fn host(host: &str) -> String {
-        link(HOSTS, &anchor(host))
+        url(&host_file(host))
     }
 
     pub fn wall(host: &str) -> String {
@@ -49,11 +49,11 @@ pub mod page {
     }
 
     pub fn firewall(host: &str) -> String {
-        link(FIREWALL, &wall(host))
+        format!("{}#{}", url(FIREWALL), wall(host))
     }
 
-    fn link(file: &str, anchor: &str) -> String {
-        format!("./{}.html#{anchor}", file.trim_end_matches(".md"))
+    fn url(file: &str) -> String {
+        format!("./{}.html", file.trim_end_matches(".md"))
     }
 }
 

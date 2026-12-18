@@ -50,9 +50,8 @@ pub(super) fn copy_extra_pages(
     Ok(links)
 }
 
-pub(super) fn summary(w: &Wiki, pages: &[(String, String)]) -> Result<()> {
-    let entries = pages.iter().map(|(title, file)| t::entry(title, file));
-    let mut entries = once(t::entry(t::OVERVIEW, page::INDEX)).chain(entries);
+pub(super) fn summary(w: &Wiki, entries: &[String]) -> Result<()> {
+    let mut entries = once(t::entry(t::OVERVIEW, page::INDEX)).chain(entries.iter().cloned());
     w.src.write(
         page::SUMMARY,
         &format!("{}\n\n{}", t::TITLE, entries.join("\n")),

@@ -52,10 +52,15 @@ pub mod summary {
     pub fn entry(title: &str, file: &str) -> String {
         format!("- [{title}](./{file})")
     }
+
+    pub fn child(title: &str, file: &str) -> String {
+        format!("    {}", entry(title, file))
+    }
 }
 
 pub mod hosts {
     pub const TITLE: &str = "Hosts";
+    pub const INDEX_HEAD: [&str; 2] = ["Host", "Location"];
     pub const DARWIN_INTRO: &str = "_nix-darwin host._";
     pub const LOCATION: &str = "Location";
     pub const PLATFORM: &str = "Platform";
@@ -75,14 +80,6 @@ pub mod hosts {
     pub const CASKS: &str = "Homebrew casks";
     pub const TOPOLOGY: &str = "**Topology:**";
     pub const MODULES: &str = "**Modules:**";
-
-    pub fn nixos(host: &str, anchor: &str) -> String {
-        format!("## 🖥️ {host} {{#{anchor}}}")
-    }
-
-    pub fn darwin(host: &str, anchor: &str) -> String {
-        format!("## 🍏 {host} {{#{anchor}}}")
-    }
 
     pub fn via(address: &str, interface: &str) -> String {
         format!("{address} via {interface}")
