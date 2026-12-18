@@ -1,5 +1,7 @@
 use super::endpoints::reach;
-use super::{code, codes, diagram, repo_services, services, table, tiles, Child, Page, Wiki};
+use super::{
+    code, codes, diagram, firewall, repo_services, services, table, tiles, Child, Page, Wiki,
+};
 use crate::closures::{Closures, Total};
 use crate::conf::files::diagram::{modules, topology};
 use crate::conf::files::page;
@@ -59,9 +61,20 @@ fn location<'a>(w: &'a Wiki, host: &str) -> &'a str {
     w.model.locations.get(host).map_or(NONE, String::as_str)
 }
 
-fn findings(w: &Wiki, host: &str) -> Option<usize> {
-    w.firewall
-        .then(|| w.model.findings.get(host).map_or(0, Vec::len))
+enum Wall {
+    Off,
+    Findings(usize),
+}
+
+fn wall(w: &Wiki, host: &str, f: &NixosHost) -> Option<Wall> {
+    let state = || {
+        if f.network.firewall.enable {
+            Wall::Findings(w.model.findings.get(host).map_or(0, Vec::len))
+        } else {
+            Wall::Off
+        }
+    };
+    w.firewall.then(state)
 }
 
 fn measured<'a>(w: &Wiki<'a>) -> Option<&'a Closures> {
@@ -116,8 +129,12 @@ fn compare(w: &Wiki) -> String {
             let size = closure(w, host).map(|c| Bytes(c.size).to_string());
             row.push(size.unwrap_or(NONE.into()));
         }
-        if let Some(k) = findings(w, host) {
-            row.push(link(&k.to_string(), &page::firewall(host)));
+        if let Some(wall) = wall(w, host, n) {
+            let text = match wall {
+                Wall::Off => t::FIREWALL_OFF.into(),
+                Wall::Findings(k) => k.to_string(),
+            };
+            row.push(link(&text, &page::firewall(host)));
         }
         row
     });
@@ -137,8 +154,12 @@ fn host_nixos(o: &mut Vec<String>, w: &Wiki, host: &str, f: &NixosHost) {
         items.push((t::CLOSURE, Bytes(c.size).to_string(), at.clone()));
         items.push((t::PATHS, Count(c.paths).to_string(), at));
     }
-    if let Some(n) = findings(w, host) {
-        items.push((t::FINDINGS, n.to_string(), Some(page::firewall(host))));
+    if let Some(wall) = wall(w, host, f) {
+        let (label, value) = match wall {
+            Wall::Off => (t::FIREWALL, t::OFF.into()),
+            Wall::Findings(n) => (t::FINDINGS, n.to_string()),
+        };
+        items.push((label, value, Some(page::firewall(host))));
     }
     o.push(tiles(items));
 
@@ -171,6 +192,10 @@ fn host_nixos(o: &mut Vec<String>, w: &Wiki, host: &str, f: &NixosHost) {
             .iter()
             .map(|(name, files)| t::service(name, &codes(files, " ")));
         o.push(t::services(&rows.join("\n")));
+    }
+
+    if w.firewall {
+        o.extend(firewall::section(w, host, &f.network.firewall));
     }
 }
 

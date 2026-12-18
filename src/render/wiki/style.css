@@ -33,3 +33,113 @@
   font-weight: 600;
   line-height: 1.15;
 }
+
+:root {
+  --heat-every: #8b4a63;
+  --heat-every-ink: #fff;
+  --heat-named: #bd8a9c;
+  --heat-named-ink: #201f1d;
+}
+
+.coal,
+.navy,
+.ayu {
+  --heat-every: #bd8a9c;
+  --heat-every-ink: #201f1d;
+  --heat-named: #8b4a63;
+  --heat-named-ink: #fff;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 1.5rem 0 1rem;
+  font-size: 0.9em;
+  color: var(--icons);
+}
+
+.key span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.key i {
+  width: 1.4rem;
+  height: 0.9rem;
+  border-radius: 3px;
+}
+
+.content table.heat {
+  width: 100%;
+  margin: 0 -4px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+.content .heat thead,
+.content .heat thead tr,
+.content .heat tbody tr {
+  background: none;
+  border: none;
+}
+
+.content .heat th,
+.content .heat td {
+  padding: 0 0.6rem;
+  border: none;
+  text-align: left;
+  font-family: var(--mono-font);
+  font-size: 0.85em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.content .heat thead th {
+  padding-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.content .heat thead th:first-child {
+  width: 30%;
+}
+
+.content .heat th:first-child {
+  padding-left: 0;
+}
+
+.content .heat td {
+  height: 2rem;
+  border-radius: 4px;
+  background: var(--table-alternate-bg);
+}
+
+.heat small {
+  margin-left: 0.4em;
+  color: var(--icons);
+}
+
+.content .heat tr.group th {
+  padding: 1.2rem 0 0.3rem;
+  font-family: inherit;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.content .heat tbody tr.group:first-child th {
+  padding-top: 0.4rem;
+}
+
+.content .heat .every,
+.key .every {
+  background: var(--heat-every);
+  color: var(--heat-every-ink);
+}
+
+.content .heat .named,
+.key .named {
+  background: var(--heat-named);
+  color: var(--heat-named-ink);
+}

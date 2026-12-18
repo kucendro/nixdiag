@@ -78,6 +78,9 @@ pub mod hosts {
     pub const CLOSURE: &str = "Closure";
     pub const PATHS: &str = "Store paths";
     pub const FINDINGS: &str = "Findings";
+    pub const FIREWALL: &str = "Firewall";
+    pub const OFF: &str = "off";
+    pub const FIREWALL_OFF: &str = "firewall off";
     pub const PUBLIC: &str = "Public endpoints";
     pub const VPN: &str = "VPN endpoints";
     pub const DARWIN_INTRO: &str = "_nix-darwin host._";
@@ -87,14 +90,14 @@ pub mod hosts {
     pub const STATE: &str = "State version";
     pub const USERS: &str = "Users";
     pub const GATEWAY: &str = "Default gateway";
-    pub const INTERFACES: &str = "**Interfaces:**";
+    pub const INTERFACES: &str = "## Interfaces";
     pub const INTERFACES_HEAD: [&str; 4] = ["Interface", "Kind", "Addresses", "Over"];
     pub const DHCP: &str = "dhcp";
     pub const DAEMONS: &str = "LaunchDaemons";
     pub const AGENTS: &str = "User agents";
     pub const CASKS: &str = "Homebrew casks";
-    pub const TOPOLOGY: &str = "**Topology:**";
-    pub const MODULES: &str = "**Modules:**";
+    pub const TOPOLOGY: &str = "## Topology";
+    pub const MODULES: &str = "## Modules";
 
     pub fn via(address: &str, interface: &str) -> String {
         format!("{address} via {interface}")
@@ -112,7 +115,7 @@ pub mod hosts {
     }
 
     pub fn services(rows: &str) -> String {
-        format!("**Services:**\n\n{rows}")
+        format!("## Services\n\n{rows}")
     }
 
     pub fn service(name: &str, files: &str) -> String {
@@ -129,10 +132,60 @@ pub mod firewall {
     pub const HEAD: [&str; 3] = ["Interface", "TCP", "UDP"];
     pub const ALL: &str = "every interface";
     pub const EVERY: &str = "every port";
-    pub const OFF: &str = "**Off:** every port is open on every interface.";
-    pub const FINDINGS: &str = "**Findings:**";
-    pub const CLEAN: &str = "No findings.";
+    pub const OFF: &str = "**Off:** every port is open on every interface";
+    pub const CLEAN: &str = "No findings";
     pub const HOST: &str = "the host";
+    pub const KEY: &str = "<div class=\"key\"><span><i class=\"every\"></i>every interface</span><span><i class=\"named\"></i>named interfaces</span></div>";
+    pub const NEEDED: &str = "## Closed, but needed";
+    pub const NEEDED_HEAD: [&str; 4] = ["Host", "Port", "Needed by", "Closed on"];
+    pub const OPEN: &str = "Open";
+    pub const OFF_GROUP: &str = "Firewall off";
+    pub const UNUSED_GROUP: &str = "Nothing uses it";
+    pub const TRUSTED_GROUP: &str = "Trusted, every port";
+    pub const ANY: &str = "any";
+    pub const OFF_CELL: &str = "off";
+    pub const ALL_PORTS: &str = "all ports";
+    pub const EMPTY: &str = "<td></td>";
+
+    pub fn section(anchor: &str) -> String {
+        format!("## Firewall {{#{anchor}}}")
+    }
+
+    pub fn findings(list: &str) -> String {
+        format!("**Findings:**\n\n{list}")
+    }
+
+    pub fn exposes(unit: &str, scope: &str) -> String {
+        format!("{unit} ({scope})")
+    }
+
+    pub fn proto(ports: &str, udp: bool) -> String {
+        format!("{ports}<small>{}</small>", if udp { "udp" } else { "tcp" })
+    }
+
+    pub fn every(text: &str) -> String {
+        format!("<td class=\"every\">{text}</td>")
+    }
+
+    pub fn named(text: &str) -> String {
+        format!("<td class=\"named\">{text}</td>")
+    }
+
+    pub fn row(label: &str, cells: &str) -> String {
+        format!("<tr><th>{label}</th>{cells}</tr>")
+    }
+
+    pub fn group(title: &str, span: usize) -> String {
+        format!("<tr class=\"group\"><th colspan=\"{span}\">{title}</th></tr>")
+    }
+
+    pub fn column(host: &str, href: &str) -> String {
+        format!("<th><a href=\"{href}\">{host}</a></th>")
+    }
+
+    pub fn grid(head: &str, body: &str) -> String {
+        format!("<table class=\"heat\">\n<thead><tr><th>{OPEN}</th>{head}</tr></thead>\n<tbody>\n{body}\n</tbody>\n</table>")
+    }
 
     pub fn port(port: u32, udp: bool) -> String {
         format!("`{port}/{}`", if udp { "udp" } else { "tcp" })
@@ -152,10 +205,6 @@ pub mod firewall {
 
     pub fn blocked(from: &str, port: &str, on: &str) -> String {
         format!("- `{from}` connects to {port}, but it is closed on {on}")
-    }
-
-    pub fn host(host: &str, anchor: &str) -> String {
-        format!("## {host} {{#{anchor}}}")
     }
 
     pub fn trusted(interface: &str) -> String {

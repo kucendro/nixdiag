@@ -10,7 +10,7 @@ _Generated from the configuration as of 2026-09-21 14:13 UTC, `0123abc`._
 <a class="tile" href="./firewall.html"><span>Findings</span><b>1</b></a>
 </div>
 
-| Host                       | Location | Services | Packages | Findings                            |
-|----------------------------|----------|----------|----------|-------------------------------------|
-| [jerry](./host-jerry.html) | home     | 4        | 126      | [0](./firewall.html#firewall-jerry) |
-| [tom](./host-tom.html)     | home     | 3        | 125      | [1](./firewall.html#firewall-tom)   |
+| Host                       | Location | Services | Packages | Findings                        |
+|----------------------------|----------|----------|----------|---------------------------------|
+| [jerry](./host-jerry.html) | home     | 4        | 126      | [0](./host-jerry.html#firewall) |
+| [tom](./host-tom.html)     | home     | 3        | 125      | [1](./host-tom.html#firewall)   |

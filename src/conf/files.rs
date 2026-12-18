@@ -46,12 +46,10 @@ pub mod page {
         url(&host_file(host))
     }
 
-    pub fn wall(host: &str) -> String {
-        format!("firewall-{host}")
-    }
+    pub const WALL: &str = "firewall";
 
     pub fn firewall(host: &str) -> String {
-        format!("{}#{}", url(FIREWALL), wall(host))
+        format!("{}#{WALL}", self::host(host))
     }
 
     pub fn url(file: &str) -> String {
