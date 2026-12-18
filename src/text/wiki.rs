@@ -17,8 +17,8 @@ pub fn heading(title: &str) -> String {
 
 pub fn generated(at: impl Display, revision: Option<&str>) -> String {
     match revision {
-        Some(r) => format!("_Generated from the configuration as of {at}, `{r}`._"),
-        None => format!("_Generated from the configuration as of {at}._"),
+        Some(r) => format!("_Generated from the configuration as of {at}, `{r}`_"),
+        None => format!("_Generated from the configuration as of {at}_"),
     }
 }
 
@@ -42,7 +42,9 @@ pub fn tiles(items: &str) -> String {
 pub const INDEX: &str = "\
 # Infrastructure wiki
 
-_Hand-written overview goes here_ — the big picture, and *why* things are the way they are. Every other page is generated from the Nix configuration; pass `indexPage` to `mkDocs` to own this one.";
+_Hand-written overview goes here_: the big picture, and *why* things are the way they are
+
+Every other page is generated from the Nix configuration; pass `indexPage` to `mkDocs` to own this one";
 
 pub mod architecture {
     pub const TITLE: &str = "Architecture";
@@ -78,7 +80,7 @@ pub mod hosts {
     pub const FIREWALL_OFF: &str = "firewall off";
     pub const PUBLIC: &str = "Public endpoints";
     pub const VPN: &str = "VPN endpoints";
-    pub const DARWIN_INTRO: &str = "_nix-darwin host._";
+    pub const DARWIN_INTRO: &str = "_nix-darwin host_";
     pub const LOCATION: &str = "Location";
     pub const PLATFORM: &str = "Platform";
     pub const UNKNOWN_PLATFORM: &str = "?";
