@@ -47,6 +47,7 @@ pub fn run() -> Result<()> {
                 colors: r.colors,
             },
             closures,
+            firewall: r.firewall,
         },
     )
 }

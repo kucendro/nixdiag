@@ -5,11 +5,11 @@ direction: down
 "net lan @ home": "lan\n192.168.1.0/24" {class: net-lan}
 "jerry": "🖥️ jerry\ncontrol server" {
   class: machine
-  link: "./hosts.html#host-jerry"
+  link: "./host-jerry.html"
 }
 "tom": "🖥️ tom" {
   class: machine
-  link: "./hosts.html#host-tom"
+  link: "./host-tom.html"
 }
 "net hs.ts.example" -- "jerry": "tailscale0" {class: mesh}
 "net hs.ts.example" -- "tom": "tailscale0" {class: mesh}

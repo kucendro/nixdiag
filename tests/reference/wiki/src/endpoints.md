@@ -1,10 +1,15 @@
 # Endpoints
 
-_Generated from the configuration as of 2026-09-21 14:13 UTC, `0123abc`._
+_Generated from the configuration as of 2026-09-21 14:13 UTC, `0123abc`_
 
-🔒 reachable only over the VPN (mesh), not from the LAN or the internet.
+## Public
 
-| 🔒 | Endpoint                                           | Port | Scope  | Host  | Service   |
-|----|----------------------------------------------------|------|--------|-------|-----------|
-| 🔒 | [`grafana.ts.example`](https://grafana.ts.example) | 443  | mesh   | jerry | grafana   |
-|    | [`hs.ts.example`](https://hs.ts.example)           | 443  | public | jerry | headscale |
+| Host                       | Service   | Reached at                               |
+|----------------------------|-----------|------------------------------------------|
+| [jerry](./host-jerry.html) | headscale | [`hs.ts.example`](https://hs.ts.example) |
+
+## VPN
+
+| Host                       | Service | Reached at                                         |
+|----------------------------|---------|----------------------------------------------------|
+| [jerry](./host-jerry.html) | grafana | [`grafana.ts.example`](https://grafana.ts.example) |

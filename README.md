@@ -1,4 +1,4 @@
-<img src="assets/logo.svg" align="left" width="180">
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo.svg"><img src="assets/logo-light.svg" align="left" width="180"></picture>
 
 <samp>Static infrastructure docs from any Nix flake. nixdiag reads your
 nixosConfigurations and darwinConfigurations and renders data-flow topology

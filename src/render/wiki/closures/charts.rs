@@ -1,41 +1,36 @@
-use crate::closures::{Closures, HostClosure};
+use crate::closures::{Closures, Total};
 use crate::conf::limits::TREEMAP_TILES;
-use crate::human::{Bytes, Count};
-use crate::render::chart::{Band, Row, Tile};
-use crate::text::wiki::{closures as t, NOT_MEASURED};
+use crate::human::Count;
+use crate::render::chart::{Band, Measure, Row, Tile};
+use crate::text::wiki::closures as t;
 
-pub(super) fn bar_rows(closures: &Closures, hosts: &[(&str, Option<&HostClosure>)]) -> Vec<Row> {
+fn amount(total: &Total, measure: Measure) -> u64 {
+    match measure {
+        Measure::Bytes => total.size,
+        Measure::Count => total.paths as u64,
+    }
+}
+
+pub(super) fn bar_rows(closures: &Closures, hosts: &[&str], measure: Measure) -> Vec<Row> {
     let comparable = closures.hosts.len() > 1;
-    hosts
-        .iter()
-        .map(|(host, closure)| {
-            let label = (*host).to_string();
-            let Some(h) = closure else {
-                let note = NOT_MEASURED.into();
-                return Row {
-                    label,
-                    bands: Vec::new(),
-                    note,
-                };
-            };
-            let size = h.total().size;
-            let bands = if comparable {
-                let s = closures.split(host);
-                vec![
-                    (Band::Shared, s.shared),
-                    (Band::Partial, s.partial),
-                    (Band::Unique, s.unique),
-                ]
-            } else {
-                vec![(Band::Solid, size)]
-            };
-            Row {
-                label,
-                bands,
-                note: Bytes(size).to_string(),
-            }
+    let row = |host: &&str| {
+        let h = closures.hosts.get(*host)?;
+        let bands = if comparable {
+            let s = closures.split(host);
+            vec![
+                (Band::Shared, amount(&s.shared, measure)),
+                (Band::Partial, amount(&s.partial, measure)),
+                (Band::Unique, amount(&s.unique, measure)),
+            ]
+        } else {
+            vec![(Band::Solid, amount(&h.total(), measure))]
+        };
+        Some(Row {
+            label: host.to_string(),
+            bands,
         })
-        .collect()
+    };
+    hosts.iter().filter_map(row).collect()
 }
 
 pub(super) fn treemap_tiles(closures: &Closures, host: &str) -> Vec<Tile> {

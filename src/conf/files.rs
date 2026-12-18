@@ -2,6 +2,8 @@ pub const BOOK: &str = "wiki/book.toml";
 pub const SRC: &str = "wiki/src";
 pub const CSS: &str = "d2.css";
 pub const WIKI_CSS: &str = "wiki/d2.css";
+pub const STYLE: &str = "style.css";
+pub const WIKI_STYLE: &str = "wiki/style.css";
 pub const JS: &str = "d2.js";
 pub const WIKI_JS: &str = "wiki/d2.js";
 pub const THEME: &str = "theme.d2";
@@ -36,30 +38,36 @@ pub mod page {
     pub const CLOSURES: &str = "closures.md";
     pub const FIREWALL: &str = "firewall.md";
 
-    pub fn anchor(host: &str) -> String {
-        format!("host-{host}")
+    pub fn host_file(host: &str) -> String {
+        format!("host-{host}.md")
     }
 
     pub fn host(host: &str) -> String {
-        link(HOSTS, &anchor(host))
+        url(&host_file(host))
     }
 
-    pub fn wall(host: &str) -> String {
-        format!("firewall-{host}")
+    pub mod anchor {
+        pub const FIREWALL: &str = "firewall";
+        pub const CLOSURE: &str = "closure";
     }
 
     pub fn firewall(host: &str) -> String {
-        link(FIREWALL, &wall(host))
+        format!("{}#{}", self::host(host), anchor::FIREWALL)
     }
 
-    fn link(file: &str, anchor: &str) -> String {
-        format!("./{}.html#{anchor}", file.trim_end_matches(".md"))
+    pub fn closure(host: &str) -> String {
+        format!("{}#{}", self::host(host), anchor::CLOSURE)
+    }
+
+    pub fn url(file: &str) -> String {
+        format!("./{}.html", file.trim_end_matches(".md"))
     }
 }
 
 pub mod chart {
     pub const TIMELINE: &str = "inputs-timeline.svg";
     pub const CLOSURES: &str = "closures.svg";
+    pub const STORE_PATHS: &str = "store-paths.svg";
 
     pub fn host_closure(host: &str) -> String {
         format!("closures-{host}.svg")

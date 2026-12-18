@@ -299,7 +299,7 @@ mod tests {
         let mut d = Doc::default();
         d.vertical();
         d.shape("tom", "tom", Class::Table)
-            .link("./hosts.html#host-tom")
+            .link("./host-tom.html")
             .row("grafana", "3000/tcp", Some("monitor"))
             .row("exporter", "—", None);
         d.shape("jerry", "jerry", Class::Machine)
@@ -309,7 +309,7 @@ mod tests {
         d.line(&["tom"], &["lan"], Some("eth0"), Class::Lan);
         assert_eq!(
             d.to_string(),
-            "direction: down\n\"tom\": \"tom\" {\n  class: table\n  link: \"./hosts.html#host-tom\"\n  \
+            "direction: down\n\"tom\": \"tom\" {\n  class: table\n  link: \"./host-tom.html\"\n  \
              \"grafana\": \"3000/tcp\" {constraint: \"monitor\"}\n  \"exporter\": \"—\"\n}\n\
              \"jerry\": \"jerry\" {\n  class: machine\n  \
              \"nginx\": \"nginx\" {\n    class: infra\n    tooltip: \"proxy\"\n  }\n}\n\

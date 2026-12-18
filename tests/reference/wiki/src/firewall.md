@@ -1,24 +1,13 @@
 # Firewall
 
-_Generated from the configuration as of 2026-09-21 14:13 UTC, `0123abc`._
+_Generated from the configuration as of 2026-09-21 14:13 UTC, `0123abc`_
 
-## tom {#firewall-tom}
+<div class="key"><span><i class="every"></i>every interface</span><span><i class="named"></i>named interfaces</span></div>
 
-| Interface       | TCP         | UDP        |
-|-----------------|-------------|------------|
-| every interface | `22`, `443` | —          |
-| `tailscale0`    | `3000`      | —          |
-| `lo` (trusted)  | every port  | every port |
-
-**Findings:**
-
-- `443/tcp` is open on every interface, but nothing here uses it
-
-## jerry {#firewall-jerry}
-
-| Interface       | TCP         | UDP        |
-|-----------------|-------------|------------|
-| every interface | `22`, `443` | —          |
-| `lo` (trusted)  | every port  | every port |
-
-No findings.
+<table class="heat">
+<thead><tr><th>Open</th><th><a href="./host-jerry.html#firewall">jerry</a></th><th><a href="./host-tom.html#firewall">tom</a></th></tr></thead>
+<tbody>
+<tr class="group"><th colspan="3">Nothing uses it</th></tr>
+<tr><th>443<small>tcp</small></th><td></td><td class="every">any</td></tr>
+</tbody>
+</table>

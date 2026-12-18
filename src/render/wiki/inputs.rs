@@ -1,5 +1,5 @@
 use super::super::chart::{self, Mark};
-use super::{code, codes, diagram as inline, table, Page, Wiki};
+use super::{code, codes, diagram as inline, table, tiles, Page, Wiki};
 use crate::conf::files::{chart as svg, diagram, page};
 use crate::human::{Date, DAY};
 use crate::source::flakelock::{short, Dup, Lock, Locked};
@@ -32,10 +32,10 @@ fn pulled_in_by(lock: &Lock, node: &str) -> String {
 
 fn diamond(o: &mut Vec<String>, lock: &Lock, d: &Dup) {
     let rows = d.revs.iter().flat_map(|r| {
-        let row = |n: &String| [code(short(&r.rev)), code(n), pulled_in_by(lock, n)];
+        let row = |n: &String| [code(short(&r.rev)), pulled_in_by(lock, n)];
         r.nodes.iter().map(row)
     });
-    o.push(t::diamond(&d.source, d.revs.len()));
+    o.push(t::diamond(&d.source));
     o.push(table(t::DIAMOND_HEAD, rows));
 
     let Some(target) = lock.root_input_for(&d.identity) else {
@@ -56,7 +56,10 @@ fn diamond(o: &mut Vec<String>, lock: &Lock, d: &Dup) {
     }
 }
 
-fn lock_dates(o: &mut Vec<String>, w: &Wiki, lock: &Lock) -> Result<()> {
+fn lock_age(o: &mut Vec<String>, w: &Wiki, lock: &Lock) -> Result<()> {
+    if lock.date_span().is_none() {
+        return Ok(());
+    }
     let roots = lock.root_inputs();
     let marks: Vec<Mark> = lock
         .inputs()
@@ -65,22 +68,33 @@ fn lock_dates(o: &mut Vec<String>, w: &Wiki, lock: &Lock) -> Result<()> {
             label: name.clone(),
             at: locked.last_modified,
             direct: roots.contains(name.as_str()),
-            note: date(locked),
         })
         .collect();
-    let Some((lo, hi)) = lock.date_span() else {
-        return Ok(());
-    };
-
     w.src
         .write(svg::TIMELINE, &chart::timeline(&marks, w.style)?)?;
-
-    o.push(t::DATES.into());
-    let days = (hi - lo) / DAY;
-    if days > 0 {
-        o.push(t::span(days));
-    }
+    o.push(t::AGE.into());
     Ok(())
+}
+
+fn counts(lock: &Lock, duplicates: usize) -> String {
+    let mut items = vec![
+        (t::INPUTS, lock.inputs().len().to_string(), None),
+        (t::DUPLICATES, duplicates.to_string(), None),
+    ];
+    if let Some((lo, hi)) = lock.date_span() {
+        items.push((t::SPREAD, t::days((hi - lo) / DAY), None));
+    }
+    tiles(items)
+}
+
+fn all(lock: &Lock) -> String {
+    let oldest_first = lock
+        .inputs()
+        .into_iter()
+        .sorted_by_key(|(name, l)| (l.last_modified.is_none(), l.last_modified, name.to_string()));
+    let rows =
+        oldest_first.map(|(name, l)| [code(name), code(l.source()), code(l.short_rev()), date(l)]);
+    t::folded(t::ALL, &table(t::HEAD, rows))
 }
 
 pub(super) struct Inputs;
@@ -100,18 +114,9 @@ impl Page for Inputs {
 }
 
 fn body(w: &Wiki, lock: &Lock) -> Result<Vec<String>> {
-    let rows = lock
-        .inputs()
-        .into_iter()
-        .map(|(name, l)| [code(name), code(l.source()), code(l.short_rev()), date(l)]);
-    let mut o = vec![t::INTRO.to_string()];
-    o.extend(inline(w, diagram::INPUTS));
-    o.push(table(t::HEAD, rows));
-
-    lock_dates(&mut o, w, lock)?;
-
     let dups = lock.duplicates();
     let (diamonds, redundant): (Vec<&Dup>, Vec<&Dup>) = dups.iter().partition(|d| d.is_diamond());
+    let mut o = vec![counts(lock, diamonds.len())];
 
     if !diamonds.is_empty() {
         o.push(t::DIAMONDS.into());
@@ -127,5 +132,11 @@ fn body(w: &Wiki, lock: &Lock) -> Result<Vec<String>> {
         o.push(t::REDUNDANT.into());
         o.push(rows.collect::<Vec<_>>().join("\n"));
     }
+
+    lock_age(&mut o, w, lock)?;
+    if let Some(graph) = inline(w, diagram::INPUTS) {
+        o.extend([t::GRAPH.into(), graph]);
+    }
+    o.push(all(lock));
     Ok(o)
 }

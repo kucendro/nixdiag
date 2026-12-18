@@ -18,12 +18,13 @@ use services::Services;
 
 use super::out::Out;
 use super::style::{Style, Theme};
-use crate::closures::{Closures, Total};
+use crate::closures::Closures;
 use crate::conf::files::diagram::themed;
 use crate::facts::{Facts, HostBase};
-use crate::human::{Bytes, Count, Moment};
+use crate::human::Moment;
 use crate::source::flakelock::Lock;
 use crate::source::repo::Repo;
+use crate::text::wiki::summary::{child, entry};
 use crate::text::wiki::{self as text, code, NONE};
 use crate::topology::Model;
 use anyhow::Result;
@@ -43,6 +44,7 @@ pub struct Wiki<'a> {
     pub model: &'a Model,
     pub lock: Option<&'a Lock>,
     pub closures: Option<&'a Closures>,
+    pub firewall: bool,
 }
 
 pub struct WikiOpts {
@@ -53,23 +55,40 @@ pub struct WikiOpts {
     pub revision: Option<String>,
 }
 
+pub struct Child {
+    title: String,
+    file: String,
+    body: Vec<String>,
+}
+
 pub trait Page {
     fn file(&self) -> &'static str;
     fn title(&self) -> &'static str;
     fn body(&self, w: &Wiki) -> Result<Option<Vec<String>>>;
+
+    fn children(&self, _: &Wiki) -> Result<Vec<Child>> {
+        Ok(Vec::new())
+    }
 }
 
-fn table<const N: usize>(head: [&str; N], rows: impl IntoIterator<Item = [String; N]>) -> String {
+fn table<'a, R: IntoIterator<Item = String>>(
+    head: impl AsRef<[&'a str]>,
+    rows: impl IntoIterator<Item = R>,
+) -> String {
+    let head = head.as_ref();
     let mut b = Builder::from_iter(rows);
     if b.count_records() == 0 {
-        b.push_record([NONE; N]);
+        b.push_record(vec![NONE; head.len()]);
     }
-    b.insert_record(0, head);
+    b.insert_record(0, head.iter().copied());
     b.build().with(Grid::markdown()).to_string()
 }
 
-fn size_paths(t: &Total) -> String {
-    text::size_paths(Bytes(t.size), Count(t.paths))
+fn tiles<'a>(items: impl IntoIterator<Item = (&'a str, String, Option<String>)>) -> String {
+    let mut items = items
+        .into_iter()
+        .map(|(label, value, href)| text::tile(label, &value, href.as_deref()));
+    text::tiles(&items.join("\n"))
 }
 
 fn codes<S: AsRef<str>>(items: impl IntoIterator<Item = S>, sep: &str) -> String {
@@ -105,15 +124,26 @@ pub fn generate(w: &Wiki, opts: &WikiOpts) -> Result<()> {
     let stamp = opts
         .generated
         .map(|at| text::generated(Moment(at), opts.revision.as_deref()));
+    let write = |title: &str, file: &str, body: Vec<String>| {
+        let head = once(text::heading(title)).chain(stamp.clone());
+        w.src.write(file, &head.chain(body).join("\n\n"))
+    };
     let mut listed = Vec::new();
     for p in pages {
         let Some(body) = p.body(w)? else { continue };
-        let head = once(text::heading(p.title())).chain(stamp.clone());
-        let page = head.chain(body).join("\n\n");
-        w.src.write(p.file(), &page)?;
-        listed.push((p.title().to_string(), p.file().to_string()));
+        write(p.title(), p.file(), body)?;
+        listed.push(entry(p.title(), p.file()));
+        for c in p.children(w)? {
+            write(&c.title, &c.file, c.body)?;
+            listed.push(child(&c.title, &c.file));
+        }
     }
-    listed.extend(copy_extra_pages(w, &opts.extra_pages)?);
-    listed.extend(opts.extra_links.iter().cloned());
+    let extra = copy_extra_pages(w, &opts.extra_pages)?;
+    listed.extend(
+        extra
+            .iter()
+            .chain(&opts.extra_links)
+            .map(|(t, f)| entry(t, f)),
+    );
     summary(w, &listed)
 }

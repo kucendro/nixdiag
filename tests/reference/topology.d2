@@ -5,7 +5,7 @@ direction: down
   class: location
   "jerry": "🖥️ jerry" {
     class: table
-    link: "./hosts.html#host-jerry"
+    link: "./host-jerry.html"
     "headscale": "8080/tcp" {constraint: "mesh control"}
     "nginx": "80/tcp, 443/tcp" {constraint: "proxy"}
     "openssh": "22/tcp" {constraint: "remote access"}
@@ -13,7 +13,7 @@ direction: down
   }
   "tom": "🖥️ tom" {
     class: table
-    link: "./hosts.html#host-tom"
+    link: "./host-tom.html"
     "exporter": "—"
     "grafana": "3000/tcp" {constraint: "monitor"}
     "openssh": "22/tcp" {constraint: "remote access"}

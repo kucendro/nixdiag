@@ -2,7 +2,7 @@ mod bars;
 mod timeline;
 mod treemap;
 
-pub use bars::{bars, Row};
+pub use bars::{bars, Measure, Row};
 pub use timeline::{timeline, Mark};
 pub use treemap::{treemap, Tile};
 
@@ -18,6 +18,7 @@ const W: f32 = 720.0;
 const ROW_H: f32 = 30.0;
 const CHROME_H: f32 = 64.0;
 const MIB: f32 = 1_048_576.0;
+const GIB: f32 = 1_073_741_824.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Band {
@@ -68,7 +69,7 @@ fn options(style: &Style, height: f32, extra: Value) -> String {
         "font_family": FONT,
         "width": W,
         "height": height,
-        "margin": {"left": 8.0, "top": 8.0, "right": 72.0, "bottom": 8.0},
+        "margin": {"left": 24.0, "top": 8.0, "right": 72.0, "bottom": 8.0},
         "legend_font_color": muted,
         "legend_category": "rect",
         "legend_align": "left",

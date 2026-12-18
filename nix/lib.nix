@@ -38,6 +38,7 @@ rec {
       colors ? { },
       closures ? false,
       closuresExclude ? [ ],
+      firewall ? false,
       generated ? flake.lastModified or null,
       revision ? flake.shortRev or flake.dirtyShortRev or null,
     }:
@@ -102,13 +103,15 @@ rec {
           };
       factsJson = pkgs.writeText "nixdiag-facts.json" (builtins.toJSON facts);
       nixdiag = self.packages.${pkgs.stdenv.hostPlatform.system}.nixdiag;
-      pageFlags = lib.mapAttrsToList (t: p: "--extra-page ${lib.escapeShellArg "${t}=${p}"}") extraPages;
+      pageFlags =
+        lib.mapAttrsToList (t: p: "--extra-page ${lib.escapeShellArg "${t}=${p}"}") extraPages
+        ++ lib.optional (closureFile != null) "--closures ${closureFile}"
+        ++ lib.optional firewall "--firewall";
       linkFlags = lib.mapAttrsToList (t: n: "--extra-link ${lib.escapeShellArg "${t}=${n}"}") extraLinks;
       styleFlags =
         lib.optional (theme != null) "--theme ${theme}"
         ++ lib.optional (background != null) "--background ${lib.escapeShellArg background}"
-        ++ lib.mapAttrsToList (n: v: "--color ${lib.escapeShellArg "${n}=${v}"}") colors
-        ++ lib.optional (closureFile != null) "--closures ${closureFile}";
+        ++ lib.mapAttrsToList (n: v: "--color ${lib.escapeShellArg "${n}=${v}"}") colors;
       stampFlags = lib.optionals (generated != null) (
         [ "--generated ${toString generated}" ]
         ++ lib.optional (revision != null) "--revision ${lib.escapeShellArg revision}"

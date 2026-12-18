@@ -12,29 +12,34 @@ fn closures() -> Closures {
 #[test]
 fn unselected_hosts_still_get_a_row() {
     let c = closures();
-    let nas = c.hosts.get("nas");
-    let rows = summary_rows(&c, &[("nas", nas), ("edge", None)]);
-    assert_eq!(rows[0][..2], [code("nas"), "1.0 KiB".into()], "{rows:?}");
+    let rows = summary_rows(&c, &[("nas", 3), ("edge", 9)]);
+    let nas = link("nas", &page::host("nas"));
+    assert_eq!(
+        rows[0][..4],
+        [nas, "3".into(), "1".into(), "1.0 KiB".into()],
+        "{rows:?}"
+    );
+    let edge = link("edge", &page::host("edge"));
     assert_eq!(
         rows[1],
-        [code("edge"), NONE.into(), NONE.into(), NONE.into()]
+        [edge, "9".into(), NONE.into(), NONE.into(), NONE.into()]
     );
 }
 
 #[test]
 fn no_nixos_hosts_at_all_renders_a_placeholder() {
     let table = table(t::HEAD, summary_rows(&closures(), &[]));
-    assert_eq!(table.lines().last().unwrap().matches(NONE).count(), 4);
+    assert_eq!(table.lines().last().unwrap().matches(NONE).count(), 5);
 }
 
 #[test]
-fn a_lone_measured_host_gets_one_plain_band() {
+fn a_lone_measured_host_gets_one_plain_band_and_the_rest_no_bar() {
     let c = closures();
-    let rows = bar_rows(&c, &[("nas", c.hosts.get("nas")), ("edge", None)]);
-    assert_eq!(rows[0].bands, vec![(Band::Solid, 1024)]);
-    assert_eq!(rows[0].note, "1.0 KiB");
-    assert!(rows[1].bands.is_empty());
-    assert_eq!(rows[1].note, crate::text::wiki::NOT_MEASURED);
+    let size = bar_rows(&c, &["nas", "edge"], Measure::Bytes);
+    assert_eq!(size.len(), 1);
+    assert_eq!(size[0].bands, vec![(Band::Solid, 1024)]);
+    let paths = bar_rows(&c, &["nas", "edge"], Measure::Count);
+    assert_eq!(paths[0].bands, vec![(Band::Solid, 1)]);
 }
 
 #[test]
@@ -78,9 +83,14 @@ fn three_hosts_stack_all_three_bands() {
         ("b", vec![("a-p", 100), ("b-p", 20)]),
         ("c", vec![("a-p", 100)]),
     ]);
-    let rows = bar_rows(&c, &[("a", c.hosts.get("a"))]);
+    let rows = bar_rows(&c, &["a"], Measure::Bytes);
     assert_eq!(
         rows[0].bands,
         vec![(Band::Shared, 100), (Band::Partial, 20), (Band::Unique, 3)]
+    );
+    let rows = bar_rows(&c, &["a"], Measure::Count);
+    assert_eq!(
+        rows[0].bands,
+        vec![(Band::Shared, 1), (Band::Partial, 1), (Band::Unique, 1)]
     );
 }
