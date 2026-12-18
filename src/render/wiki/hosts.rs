@@ -1,11 +1,11 @@
-use super::{code, codes, diagram, repo_services, size_paths, table, Child, Page, Wiki};
-use crate::closures::Closures;
+use super::endpoints::reach;
+use super::{code, codes, diagram, repo_services, services, table, tiles, Child, Page, Wiki};
+use crate::closures::{Closures, Total};
 use crate::conf::files::diagram::{modules, topology};
 use crate::conf::files::page;
 use crate::facts::{DarwinHost, Gateway, Host, Interface, Network, NixosHost};
-use crate::source::repo::Repo;
-use crate::text::wiki::firewall::count;
-use crate::text::wiki::{hosts as t, link, KV, NONE, NOT_MEASURED};
+use crate::human::{Bytes, Count};
+use crate::text::wiki::{hosts as t, link, KV, NONE};
 use anyhow::Result;
 use itertools::Itertools;
 use std::fmt::Display;
@@ -30,32 +30,14 @@ impl Page for Hosts {
     }
 
     fn body(&self, w: &Wiki) -> Result<Option<Vec<String>>> {
-        let rows = w
-            .facts
-            .hosts
-            .keys()
-            .map(|host| [link(host, &page::host(host)), location(w, host).into()]);
-        Ok(Some(vec![table(t::INDEX_HEAD, rows)]))
+        Ok(Some(vec![fleet(w), compare(w)]))
     }
 
     fn children(&self, w: &Wiki) -> Vec<Child> {
-        let page = |(host, f): (&String, &Host)| {
+        let build = |(host, f): (&String, &Host)| {
             let mut o = Vec::new();
             match f {
-                Host::Nixos(n) => {
-                    let findings = w
-                        .firewall
-                        .then(|| w.model.findings.get(host).map_or(0, Vec::len));
-                    host_nixos(
-                        &mut o,
-                        host,
-                        n,
-                        location(w, host),
-                        findings,
-                        w.repo,
-                        w.closures,
-                    )
-                }
+                Host::Nixos(n) => host_nixos(&mut o, w, host, n),
                 Host::Darwin(d) => host_darwin(&mut o, d, location(w, host)),
             }
             for (title, stem) in [(t::TOPOLOGY, topology(host)), (t::MODULES, modules(host))] {
@@ -69,7 +51,7 @@ impl Page for Hosts {
                 body: o,
             }
         };
-        w.facts.hosts.iter().map(page).collect()
+        w.facts.hosts.iter().map(build).collect()
     }
 }
 
@@ -77,17 +59,88 @@ fn location<'a>(w: &'a Wiki, host: &str) -> &'a str {
     w.model.locations.get(host).map_or(NONE, String::as_str)
 }
 
-fn host_nixos(
-    o: &mut Vec<String>,
-    host: &str,
-    f: &NixosHost,
-    location: &str,
-    findings: Option<usize>,
-    repo: &Repo,
-    closures: Option<&Closures>,
-) {
-    let svcs = repo_services(&f.base, repo);
+fn findings(w: &Wiki, host: &str) -> Option<usize> {
+    w.firewall
+        .then(|| w.model.findings.get(host).map_or(0, Vec::len))
+}
+
+fn measured<'a>(w: &Wiki<'a>) -> Option<&'a Closures> {
+    w.closures.filter(|cs| !cs.hosts.is_empty())
+}
+
+fn closure(w: &Wiki, host: &str) -> Option<Total> {
+    w.closures?.hosts.get(host).map(|c| c.total())
+}
+
+fn fleet(w: &Wiki) -> String {
+    let (public, vpn) = reach(w);
+    let mut items = vec![
+        (t::HOSTS, w.facts.hosts.len().to_string(), None),
+        (
+            t::SERVICES,
+            services::index(w).len().to_string(),
+            Some(page::url(page::SERVICES)),
+        ),
+        (
+            t::PUBLIC,
+            public.to_string(),
+            Some(page::url(page::ENDPOINTS)),
+        ),
+        (t::VPN, vpn.to_string(), Some(page::url(page::ENDPOINTS))),
+    ];
+    if w.firewall {
+        let n: usize = w.model.findings.values().map(Vec::len).sum();
+        items.push((t::FINDINGS, n.to_string(), Some(page::url(page::FIREWALL))));
+    }
+    if let Some(cs) = measured(w) {
+        let size = Bytes(cs.deduped().size).to_string();
+        items.push((t::CLOSURE, size, Some(page::url(page::CLOSURES))));
+    }
+    tiles(items)
+}
+
+fn compare(w: &Wiki) -> String {
+    let mut head = vec![t::HOST, t::LOCATION, t::SERVICES, t::PACKAGES];
+    head.extend(measured(w).map(|_| t::CLOSURE));
+    head.extend(w.firewall.then_some(t::FINDINGS));
+    let width = head.len();
+    let rows = w.facts.hosts.iter().map(|(host, f)| {
+        let mut row = vec![link(host, &page::host(host)), location(w, host).into()];
+        let Some(n) = f.as_nixos() else {
+            row.resize(width, NONE.into());
+            return row;
+        };
+        row.push(repo_services(&n.base, w.repo).len().to_string());
+        row.push(n.pkg_count.to_string());
+        if measured(w).is_some() {
+            let size = closure(w, host).map(|c| Bytes(c.size).to_string());
+            row.push(size.unwrap_or(NONE.into()));
+        }
+        if let Some(k) = findings(w, host) {
+            row.push(link(&k.to_string(), &page::firewall(host)));
+        }
+        row
+    });
+    table(head, rows)
+}
+
+fn host_nixos(o: &mut Vec<String>, w: &Wiki, host: &str, f: &NixosHost) {
+    let svcs = repo_services(&f.base, w.repo);
     o.extend(f.base.description.clone());
+
+    let mut items = vec![
+        (t::SERVICES, svcs.len().to_string(), None),
+        (t::PACKAGES, f.pkg_count.to_string(), None),
+    ];
+    if let Some(c) = closure(w, host) {
+        let at = Some(page::url(page::CLOSURES));
+        items.push((t::CLOSURE, Bytes(c.size).to_string(), at.clone()));
+        items.push((t::PATHS, Count(c.paths).to_string(), at));
+    }
+    if let Some(n) = findings(w, host) {
+        items.push((t::FINDINGS, n.to_string(), Some(page::firewall(host))));
+    }
+    o.push(tiles(items));
 
     let platform = if f.platform.is_empty() {
         t::UNKNOWN_PLATFORM
@@ -95,23 +148,14 @@ fn host_nixos(
         &f.platform
     };
     let mut rows = vec![
-        [t::LOCATION.into(), location.into()],
+        [t::LOCATION.into(), location(w, host).into()],
         [t::PLATFORM.into(), code(platform)],
     ];
     if !f.state_version.is_empty() {
         rows.push([t::STATE.into(), code(&f.state_version)]);
     }
     rows.push([t::USERS.into(), join_or_dash(&f.users)]);
-    rows.push([t::PACKAGES.into(), f.pkg_count.to_string()]);
-    if let Some(cs) = closures {
-        let closure = cs.hosts.get(host).map(|c| size_paths(&c.total()));
-        rows.push([t::CLOSURE.into(), closure.unwrap_or(NOT_MEASURED.into())]);
-    }
-    if let Some(n) = findings {
-        rows.push([t::FIREWALL.into(), link(&count(n), &page::firewall(host))]);
-    }
     rows.push([t::GATEWAY.into(), gateways(&f.network)]);
-    rows.push([t::SERVICES_COUNT.into(), svcs.len().to_string()]);
     o.push(table(KV, rows));
 
     if !f.network.interfaces.is_empty() {

@@ -71,13 +71,24 @@ pub trait Page {
     }
 }
 
-fn table<const N: usize>(head: [&str; N], rows: impl IntoIterator<Item = [String; N]>) -> String {
+fn table<'a, R: IntoIterator<Item = String>>(
+    head: impl AsRef<[&'a str]>,
+    rows: impl IntoIterator<Item = R>,
+) -> String {
+    let head = head.as_ref();
     let mut b = Builder::from_iter(rows);
     if b.count_records() == 0 {
-        b.push_record([NONE; N]);
+        b.push_record(vec![NONE; head.len()]);
     }
-    b.insert_record(0, head);
+    b.insert_record(0, head.iter().copied());
     b.build().with(Grid::markdown()).to_string()
+}
+
+fn tiles<'a>(items: impl IntoIterator<Item = (&'a str, String, Option<String>)>) -> String {
+    let mut items = items
+        .into_iter()
+        .map(|(label, value, href)| text::tile(label, &value, href.as_deref()));
+    text::tiles(&items.join("\n"))
 }
 
 fn size_paths(t: &Total) -> String {

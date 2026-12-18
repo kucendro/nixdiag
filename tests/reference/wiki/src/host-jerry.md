@@ -2,16 +2,19 @@
 
 _Generated from the configuration as of 2026-09-21 14:13 UTC, `0123abc`._
 
-|                          |                                               |
-|--------------------------|-----------------------------------------------|
-| Location                 | home                                          |
-| Platform                 | `x86_64-linux`                                |
-| State version            | `24.05`                                       |
-| Users                    | admin                                         |
-| System packages          | 126                                           |
-| Firewall                 | [no findings](./firewall.html#firewall-jerry) |
-| Default gateway          | `192.168.1.1` via `eth0`                      |
-| Repo-configured services | 4                                             |
+<div class="tiles">
+<div class="tile"><span>Services</span><b>4</b></div>
+<div class="tile"><span>Packages</span><b>126</b></div>
+<a class="tile" href="./firewall.html#firewall-jerry"><span>Findings</span><b>0</b></a>
+</div>
+
+|                 |                          |
+|-----------------|--------------------------|
+| Location        | home                     |
+| Platform        | `x86_64-linux`           |
+| State version   | `24.05`                  |
+| Users           | admin                    |
+| Default gateway | `192.168.1.1` via `eth0` |
 
 **Interfaces:**
 

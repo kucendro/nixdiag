@@ -2,6 +2,8 @@ pub const BOOK: &str = "wiki/book.toml";
 pub const SRC: &str = "wiki/src";
 pub const CSS: &str = "d2.css";
 pub const WIKI_CSS: &str = "wiki/d2.css";
+pub const STYLE: &str = "style.css";
+pub const WIKI_STYLE: &str = "wiki/style.css";
 pub const JS: &str = "d2.js";
 pub const WIKI_JS: &str = "wiki/d2.js";
 pub const THEME: &str = "theme.d2";
@@ -52,7 +54,7 @@ pub mod page {
         format!("{}#{}", url(FIREWALL), wall(host))
     }
 
-    fn url(file: &str) -> String {
+    pub fn url(file: &str) -> String {
         format!("./{}.html", file.trim_end_matches(".md"))
     }
 }

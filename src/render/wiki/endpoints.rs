@@ -72,6 +72,12 @@ impl Page for Endpoints {
     }
 }
 
+pub(super) fn reach(w: &Wiki) -> (usize, usize) {
+    let rows = rows(w);
+    let public = rows.iter().filter(|r| r.scope == Scope::Public.label());
+    (public.count(), rows.iter().filter(|r| r.locked).count())
+}
+
 fn rows(w: &Wiki) -> Vec<Row> {
     let rows = w.model.ingress().map(|x| Row {
         endpoint: x

@@ -2,16 +2,19 @@
 
 _Generated from the configuration as of 2026-09-21 14:13 UTC, `0123abc`._
 
-|                          |                                           |
-|--------------------------|-------------------------------------------|
-| Location                 | home                                      |
-| Platform                 | `x86_64-linux`                            |
-| State version            | `24.05`                                   |
-| Users                    | admin                                     |
-| System packages          | 125                                       |
-| Firewall                 | [1 finding](./firewall.html#firewall-tom) |
-| Default gateway          | `192.168.1.1` via `eth0`                  |
-| Repo-configured services | 3                                         |
+<div class="tiles">
+<div class="tile"><span>Services</span><b>3</b></div>
+<div class="tile"><span>Packages</span><b>125</b></div>
+<a class="tile" href="./firewall.html#firewall-tom"><span>Findings</span><b>1</b></a>
+</div>
+
+|                 |                          |
+|-----------------|--------------------------|
+| Location        | home                     |
+| Platform        | `x86_64-linux`           |
+| State version   | `24.05`                  |
+| Users           | admin                    |
+| Default gateway | `192.168.1.1` via `eth0` |
 
 **Interfaces:**
 

@@ -33,6 +33,17 @@ pub fn diagram(light: &str, dark: &str) -> String {
     )
 }
 
+pub fn tile(label: &str, value: &str, href: Option<&str>) -> String {
+    match href {
+        Some(h) => format!("<a class=\"tile\" href=\"{h}\"><span>{label}</span><b>{value}</b></a>"),
+        None => format!("<div class=\"tile\"><span>{label}</span><b>{value}</b></div>"),
+    }
+}
+
+pub fn tiles(items: &str) -> String {
+    format!("<div class=\"tiles\">\n{items}\n</div>")
+}
+
 pub const INDEX: &str = "\
 # Infrastructure wiki
 
@@ -60,21 +71,25 @@ pub mod summary {
 
 pub mod hosts {
     pub const TITLE: &str = "Hosts";
-    pub const INDEX_HEAD: [&str; 2] = ["Host", "Location"];
+    pub const HOST: &str = "Host";
+    pub const HOSTS: &str = "Hosts";
+    pub const SERVICES: &str = "Services";
+    pub const PACKAGES: &str = "Packages";
+    pub const CLOSURE: &str = "Closure";
+    pub const PATHS: &str = "Store paths";
+    pub const FINDINGS: &str = "Findings";
+    pub const PUBLIC: &str = "Public endpoints";
+    pub const VPN: &str = "VPN endpoints";
     pub const DARWIN_INTRO: &str = "_nix-darwin host._";
     pub const LOCATION: &str = "Location";
     pub const PLATFORM: &str = "Platform";
     pub const UNKNOWN_PLATFORM: &str = "?";
     pub const STATE: &str = "State version";
     pub const USERS: &str = "Users";
-    pub const PACKAGES: &str = "System packages";
-    pub const CLOSURE: &str = "Closure";
-    pub const FIREWALL: &str = "Firewall";
     pub const GATEWAY: &str = "Default gateway";
     pub const INTERFACES: &str = "**Interfaces:**";
     pub const INTERFACES_HEAD: [&str; 4] = ["Interface", "Kind", "Addresses", "Over"];
     pub const DHCP: &str = "dhcp";
-    pub const SERVICES_COUNT: &str = "Repo-configured services";
     pub const DAEMONS: &str = "LaunchDaemons";
     pub const AGENTS: &str = "User agents";
     pub const CASKS: &str = "Homebrew casks";
@@ -118,14 +133,6 @@ pub mod firewall {
     pub const FINDINGS: &str = "**Findings:**";
     pub const CLEAN: &str = "No findings.";
     pub const HOST: &str = "the host";
-
-    pub fn count(n: usize) -> String {
-        match n {
-            0 => "no findings".into(),
-            1 => "1 finding".into(),
-            n => format!("{n} findings"),
-        }
-    }
 
     pub fn port(port: u32, udp: bool) -> String {
         format!("`{port}/{}`", if udp { "udp" } else { "tcp" })

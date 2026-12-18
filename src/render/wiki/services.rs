@@ -21,8 +21,10 @@ impl Page for Services {
     }
 }
 
-fn body(w: &Wiki) -> Vec<String> {
-    let mut index: BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
+type Index = BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)>;
+
+pub(super) fn index(w: &Wiki) -> Index {
+    let mut index = Index::new();
     for (host, f) in &w.facts.hosts {
         let Some(n) = f.as_nixos() else { continue };
         for (name, files) in repo_services(&n.base, w.repo) {
@@ -31,9 +33,13 @@ fn body(w: &Wiki) -> Vec<String> {
             e.1.extend(files);
         }
     }
-    let rows = index
-        .iter()
-        .map(|(name, (hosts, files))| [t::name(name), hosts.iter().join(", "), codes(files, " ")]);
+    index
+}
+
+fn body(w: &Wiki) -> Vec<String> {
+    let rows = index(w)
+        .into_iter()
+        .map(|(name, (hosts, files))| [t::name(&name), hosts.iter().join(", "), codes(files, " ")]);
     let mut o = vec![table(t::HEAD, rows)];
     let mut described: BTreeMap<&str, &str> = BTreeMap::new();
     for f in w.facts.hosts.values() {
