@@ -53,9 +53,9 @@ pub struct Share {
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Split {
-    pub shared: u64,
-    pub partial: u64,
-    pub unique: u64,
+    pub shared: Total,
+    pub partial: Total,
+    pub unique: Total,
 }
 
 impl HostClosure {
@@ -137,11 +137,13 @@ impl Closures {
         let n = self.hosts.len();
         let mut s = Split::default();
         for p in self.path_shares(host) {
-            match p.holders {
-                c if c == n => s.shared += p.size,
-                1 => s.unique += p.size,
-                _ => s.partial += p.size,
-            }
+            let band = match p.holders {
+                c if c == n => &mut s.shared,
+                1 => &mut s.unique,
+                _ => &mut s.partial,
+            };
+            band.paths += 1;
+            band.size += p.size;
         }
         s
     }

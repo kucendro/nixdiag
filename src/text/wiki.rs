@@ -1,7 +1,6 @@
 use std::fmt::Display;
 
 pub const NONE: &str = "—";
-pub const NOT_MEASURED: &str = "not measured";
 pub const KV: [&str; 2] = ["", ""];
 
 pub fn code(s: impl Display) -> String {
@@ -10,10 +9,6 @@ pub fn code(s: impl Display) -> String {
 
 pub fn link(text: &str, url: &str) -> String {
     format!("[{text}]({url})")
-}
-
-pub fn size_paths(size: impl Display, paths: impl Display) -> String {
-    format!("{size} ({paths} paths)")
 }
 
 pub fn heading(title: &str) -> String {
@@ -295,23 +290,23 @@ One revision under several node names. Harmless; a `follows` drops the extra fet
 
 pub mod closures {
     pub const TITLE: &str = "Closures";
-    pub const CHART_CAPTION: &str = "System closure size by host";
-    pub const HEAD: [&str; 4] = ["Host", "Closure", "Paths", "Unique"];
-    pub const FLEET: &str = "## Fleet";
-    pub const SHARED: &str = "Shared by every host";
-    pub const DEDUPED: &str = "Fleet total, deduplicated";
-    pub const SUM: &str = "Sum of per-host closures";
+    pub const SIZE_CAPTION: &str = "Closure size by host";
+    pub const PATHS_CAPTION: &str = "Store paths by host";
+    pub const HEAD: [&str; 5] = ["Host", "Packages", "Store paths", "Closure", "Unique"];
+    pub const DEDUPED: &str = "Fleet, deduplicated";
+    pub const SUM: &str = "Sum of hosts";
     pub const SAVED: &str = "Saved by sharing";
-    pub const SERVED: &str = "Measured without the docs it serves.";
-    pub const LARGEST: &str = "Largest single paths:";
+    pub const SHARED: &str = "On every host";
+    pub const SERVED: &str = "Measured without the docs it serves";
+    pub const LARGEST: &str = "### Largest paths";
     pub const LARGEST_HEAD: [&str; 2] = ["Package", "Size"];
 
     pub fn image(caption: &str, file: &str) -> String {
         format!("![{caption}](./{file})")
     }
 
-    pub fn host(host: &str) -> String {
-        format!("## {host}")
+    pub fn section(anchor: &str) -> String {
+        format!("## Closure {{#{anchor}}}")
     }
 
     pub fn treemap_caption(host: &str) -> String {

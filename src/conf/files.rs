@@ -46,10 +46,17 @@ pub mod page {
         url(&host_file(host))
     }
 
-    pub const WALL: &str = "firewall";
+    pub mod anchor {
+        pub const FIREWALL: &str = "firewall";
+        pub const CLOSURE: &str = "closure";
+    }
 
     pub fn firewall(host: &str) -> String {
-        format!("{}#{WALL}", self::host(host))
+        format!("{}#{}", self::host(host), anchor::FIREWALL)
+    }
+
+    pub fn closure(host: &str) -> String {
+        format!("{}#{}", self::host(host), anchor::CLOSURE)
     }
 
     pub fn url(file: &str) -> String {
@@ -60,6 +67,7 @@ pub mod page {
 pub mod chart {
     pub const TIMELINE: &str = "inputs-timeline.svg";
     pub const CLOSURES: &str = "closures.svg";
+    pub const STORE_PATHS: &str = "store-paths.svg";
 
     pub fn host_closure(host: &str) -> String {
         format!("closures-{host}.svg")

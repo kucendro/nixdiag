@@ -18,10 +18,10 @@ use services::Services;
 
 use super::out::Out;
 use super::style::{Style, Theme};
-use crate::closures::{Closures, Total};
+use crate::closures::Closures;
 use crate::conf::files::diagram::themed;
 use crate::facts::{Facts, HostBase};
-use crate::human::{Bytes, Count, Moment};
+use crate::human::Moment;
 use crate::source::flakelock::Lock;
 use crate::source::repo::Repo;
 use crate::text::wiki::summary::{child, entry};
@@ -66,8 +66,8 @@ pub trait Page {
     fn title(&self) -> &'static str;
     fn body(&self, w: &Wiki) -> Result<Option<Vec<String>>>;
 
-    fn children(&self, _: &Wiki) -> Vec<Child> {
-        Vec::new()
+    fn children(&self, _: &Wiki) -> Result<Vec<Child>> {
+        Ok(Vec::new())
     }
 }
 
@@ -89,10 +89,6 @@ fn tiles<'a>(items: impl IntoIterator<Item = (&'a str, String, Option<String>)>)
         .into_iter()
         .map(|(label, value, href)| text::tile(label, &value, href.as_deref()));
     text::tiles(&items.join("\n"))
-}
-
-fn size_paths(t: &Total) -> String {
-    text::size_paths(Bytes(t.size), Count(t.paths))
 }
 
 fn codes<S: AsRef<str>>(items: impl IntoIterator<Item = S>, sep: &str) -> String {
@@ -137,7 +133,7 @@ pub fn generate(w: &Wiki, opts: &WikiOpts) -> Result<()> {
         let Some(body) = p.body(w)? else { continue };
         write(p.title(), p.file(), body)?;
         listed.push(entry(p.title(), p.file()));
-        for c in p.children(w) {
+        for c in p.children(w)? {
             write(&c.title, &c.file, c.body)?;
             listed.push(child(&c.title, &c.file));
         }

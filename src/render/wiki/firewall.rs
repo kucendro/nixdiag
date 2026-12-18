@@ -44,7 +44,7 @@ impl Page for FirewallPage {
 }
 
 pub(super) fn section(w: &Wiki, host: &str, fw: &Firewall) -> Vec<String> {
-    let heading = t::section(page::WALL);
+    let heading = t::section(page::anchor::FIREWALL);
     if !fw.enable {
         return vec![heading, t::OFF.into()];
     }

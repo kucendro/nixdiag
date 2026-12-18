@@ -1,6 +1,7 @@
 use super::endpoints::reach;
 use super::{
-    code, codes, diagram, firewall, repo_services, services, table, tiles, Child, Page, Wiki,
+    closures, code, codes, diagram, firewall, repo_services, services, table, tiles, Child, Page,
+    Wiki,
 };
 use crate::closures::{Closures, Total};
 use crate::conf::files::diagram::{modules, topology};
@@ -35,11 +36,11 @@ impl Page for Hosts {
         Ok(Some(vec![fleet(w), compare(w)]))
     }
 
-    fn children(&self, w: &Wiki) -> Vec<Child> {
+    fn children(&self, w: &Wiki) -> Result<Vec<Child>> {
         let build = |(host, f): (&String, &Host)| {
             let mut o = Vec::new();
             match f {
-                Host::Nixos(n) => host_nixos(&mut o, w, host, n),
+                Host::Nixos(n) => host_nixos(&mut o, w, host, n)?,
                 Host::Darwin(d) => host_darwin(&mut o, d, location(w, host)),
             }
             for (title, stem) in [(t::TOPOLOGY, topology(host)), (t::MODULES, modules(host))] {
@@ -47,11 +48,11 @@ impl Page for Hosts {
                     o.extend([title.into(), board]);
                 }
             }
-            Child {
+            Ok(Child {
                 title: host.clone(),
                 file: page::host_file(host),
                 body: o,
-            }
+            })
         };
         w.facts.hosts.iter().map(build).collect()
     }
@@ -126,7 +127,8 @@ fn compare(w: &Wiki) -> String {
         row.push(repo_services(&n.base, w.repo).len().to_string());
         row.push(n.pkg_count.to_string());
         if measured(w).is_some() {
-            let size = closure(w, host).map(|c| Bytes(c.size).to_string());
+            let size =
+                closure(w, host).map(|c| link(&Bytes(c.size).to_string(), &page::closure(host)));
             row.push(size.unwrap_or(NONE.into()));
         }
         if let Some(wall) = wall(w, host, n) {
@@ -141,7 +143,7 @@ fn compare(w: &Wiki) -> String {
     table(head, rows)
 }
 
-fn host_nixos(o: &mut Vec<String>, w: &Wiki, host: &str, f: &NixosHost) {
+fn host_nixos(o: &mut Vec<String>, w: &Wiki, host: &str, f: &NixosHost) -> Result<()> {
     let svcs = repo_services(&f.base, w.repo);
     o.extend(f.base.description.clone());
 
@@ -150,7 +152,7 @@ fn host_nixos(o: &mut Vec<String>, w: &Wiki, host: &str, f: &NixosHost) {
         (t::PACKAGES, f.pkg_count.to_string(), None),
     ];
     if let Some(c) = closure(w, host) {
-        let at = Some(page::url(page::CLOSURES));
+        let at = Some(page::closure(host));
         items.push((t::CLOSURE, Bytes(c.size).to_string(), at.clone()));
         items.push((t::PATHS, Count(c.paths).to_string(), at));
     }
@@ -197,6 +199,8 @@ fn host_nixos(o: &mut Vec<String>, w: &Wiki, host: &str, f: &NixosHost) {
     if w.firewall {
         o.extend(firewall::section(w, host, &f.network.firewall));
     }
+    o.extend(closures::section(w, host)?);
+    Ok(())
 }
 
 fn gateways(n: &Network) -> String {

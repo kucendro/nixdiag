@@ -14,7 +14,8 @@ fn total(paths: usize, size: u64) -> Total {
     Total { paths, size }
 }
 
-fn split(shared: u64, partial: u64, unique: u64) -> Split {
+fn split(shared: (usize, u64), partial: (usize, u64), unique: (usize, u64)) -> Split {
+    let [shared, partial, unique] = [shared, partial, unique].map(|(p, s)| total(p, s));
     Split {
         shared,
         partial,
@@ -68,8 +69,16 @@ fn largest_is_size_descending_and_bounded() {
 fn a_split_partitions_the_host_total() {
     let c = fixture();
     let s = c.split("tom");
-    assert_eq!(s, split(150, 0, 10));
-    assert_eq!(s.shared + s.partial + s.unique, c.hosts["tom"].total().size);
+    assert_eq!(s, split((2, 150), (0, 0), (1, 10)));
+    let sum = |f: fn(&Total) -> u64| {
+        [&s.shared, &s.partial, &s.unique]
+            .map(f)
+            .iter()
+            .sum::<u64>()
+    };
+    let whole = c.hosts["tom"].total();
+    assert_eq!(sum(|t| t.size), whole.size);
+    assert_eq!(sum(|t| t.paths as u64), whole.paths as u64);
     assert_eq!(c.split("nope"), Split::default());
 }
 
@@ -120,8 +129,8 @@ fn a_third_host_makes_the_partial_band_possible() {
         ),
         ("terra", vec![("libc", 100), ("bash", 50), ("nginx", 10)]),
     ]);
-    assert_eq!(c.split("tom"), split(150, 10, 0));
-    assert_eq!(c.split("jerry"), split(150, 0, 400));
+    assert_eq!(c.split("tom"), split((2, 150), (1, 10), (0, 0)));
+    assert_eq!(c.split("jerry"), split((2, 150), (0, 0), (1, 400)));
 }
 
 #[test]
@@ -129,5 +138,5 @@ fn a_single_host_shares_everything_with_itself() {
     let c = Closures::of(vec![("only", vec![("libc", 100)])]);
     assert_eq!(c.shared(), total(1, 100));
     assert_eq!(c.deduped(), total(1, 100));
-    assert_eq!(c.split("only"), split(100, 0, 0));
+    assert_eq!(c.split("only"), split((1, 100), (0, 0), (0, 0)));
 }
