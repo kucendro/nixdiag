@@ -21,14 +21,6 @@ let
       ]
     );
   each = f: lib.concatMap f names;
-  named = each (
-    n:
-    map (e: [
-      n
-      e.name
-      e.port
-    ]) (builtins.filter (e: e.name != null) (entries n))
-  );
 
   connection =
     n: c:
@@ -42,7 +34,7 @@ let
     let
       s = nodes.${n}.services.nixdiag.serve;
     in
-    lib.optional s.enable "serves(${n}, ${q s.virtualHost}, ${q names}, ${q named})";
+    lib.optional s.enable "serves(${n}, ${q s.virtualHost})";
 
   scope =
     n: e:
