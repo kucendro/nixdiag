@@ -36,7 +36,7 @@ Both are the two-host fixture, the [live demo](./demo.md).
 | `wiki/src/services.md` | services every host runs on one line, then a grid of the rest against the hosts running them, then what each service is for |
 | `wiki/src/endpoints.md` | one table per reach (public, VPN, LAN): host, service and every address it answers on, a shared parent domain written once |
 | `wiki/src/firewall.md` | opt-in: one grid across hosts of firewalls left off, open ports nothing uses and trusted interfaces, then ports closed where a service needs them |
-| `wiki/src/inputs.md`, `inputs-timeline.svg` | every input with its rev and lock date, how many days each trails the newest, plus duplicate detection |
+| `wiki/src/inputs.md`, `inputs-timeline.svg` | counts as tiles, duplicated sources with the `follows` that fixes each, how many days each input trails the newest, the input graph, then every input with its rev and lock date folded away |
 | `wiki/src/closures.md`, `closures.svg`, `store-paths.svg` | opt-in: fleet sharing as tiles, closure size and store paths per host as stacked bars, declared packages beside the paths they pull in |
 
 ## Next

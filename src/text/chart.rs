@@ -9,7 +9,3 @@ pub const MIB: &str = "{c} MiB";
 pub const GIB: &str = "{c} GiB";
 pub const COUNT: &str = "{c}";
 pub const DAYS: &str = "{c} d";
-
-pub fn row(label: &str, note: &str) -> String {
-    format!("{label} · {note}")
-}

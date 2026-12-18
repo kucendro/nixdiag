@@ -11,7 +11,6 @@ pub struct Mark {
     pub label: String,
     pub at: Option<i64>,
     pub direct: bool,
-    pub note: String,
 }
 
 pub fn timeline(marks: &[Mark], style: &Style) -> Result<String> {
@@ -38,7 +37,7 @@ pub fn timeline(marks: &[Mark], style: &Style) -> Result<String> {
         })
         .collect();
     let colors: Vec<&str> = present.iter().map(|(_, _, c)| style.color(c)).collect();
-    let labels = order.iter().map(|m| t::row(&m.label, &m.note)).collect();
+    let labels = order.iter().map(|m| m.label.clone()).collect();
     let mut extra = bar_axis(style, labels);
     extra["series_list"] = series.into();
     extra["series_colors"] = colors.into();

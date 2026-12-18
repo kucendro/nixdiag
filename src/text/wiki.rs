@@ -258,28 +258,31 @@ pub mod endpoints {
 
 pub mod inputs {
     pub const TITLE: &str = "Inputs";
-    pub const INTRO: &str = "Dashed edges are `follows`, which *removes* a duplicate.";
     pub const HEAD: [&str; 4] = ["Input", "Source", "Rev", "Locked"];
-    pub const DATES: &str = "\
-## Lock dates
+    pub const INPUTS: &str = "Inputs";
+    pub const DUPLICATES: &str = "Duplicates";
+    pub const SPREAD: &str = "Oldest to newest";
+    pub const AGE: &str = "\
+## Lock age
 
-![Input dates](./inputs-timeline.svg)
-
-`lastModified` is a fixed integer in the lock, not a clock read: this is the *spread*, not a claim about today.";
-    pub const DIAMONDS: &str = "## Duplicate inputs";
-    pub const DIAMOND_HEAD: [&str; 3] = ["Rev", "Node", "Pulled in by"];
+![Days each input trails the newest](./inputs-timeline.svg)";
+    pub const GRAPH: &str = "## Graph\n\nDashed edges are `follows`";
+    pub const ALL: &str = "All inputs, oldest first";
+    pub const DIAMONDS: &str = "## Duplicates";
+    pub const DIAMOND_HEAD: [&str; 2] = ["Rev", "Pulled in by"];
     pub const THIS_FLAKE: &str = "this flake";
-    pub const REDUNDANT: &str = "\
-## Redundant inputs
+    pub const REDUNDANT: &str = "## Same revision, several names";
 
-One revision under several node names. Harmless; a `follows` drops the extra fetch.";
-
-    pub fn span(days: i64) -> String {
-        format!("**{days} days** separate the oldest input from the newest.")
+    pub fn days(days: i64) -> String {
+        format!("{days} days")
     }
 
-    pub fn diamond(source: &str, revisions: usize) -> String {
-        format!("`{source}` is locked at **{revisions} revisions**, so every copy is fetched and evaluated separately:")
+    pub fn folded(summary: &str, body: &str) -> String {
+        format!("<details>\n<summary>{summary}</summary>\n\n{body}\n\n</details>")
+    }
+
+    pub fn diamond(source: &str) -> String {
+        format!("### `{source}`")
     }
 
     pub fn parent_as(parent: &str, input: &str) -> String {
