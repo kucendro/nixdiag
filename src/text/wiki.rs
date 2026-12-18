@@ -193,7 +193,7 @@ pub mod endpoints {
     }
 
     pub fn hint() -> String {
-        format!("{LOCK} reachable only over the VPN (mesh), not from the LAN or the internet.")
+        format!("{LOCK} Under VPN")
     }
 }
 
