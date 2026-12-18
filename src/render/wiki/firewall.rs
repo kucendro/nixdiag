@@ -19,6 +19,9 @@ impl Page for FirewallPage {
     }
 
     fn body(&self, w: &Wiki) -> Result<Option<Vec<String>>> {
+        if !w.firewall {
+            return Ok(None);
+        }
         let none = Vec::new();
         let mut hosts: Vec<_> = w
             .facts

@@ -14,6 +14,8 @@ pub struct Cli {
     pub repo: PathBuf,
     #[arg(long, help = t::CLOSURES)]
     pub closures: Option<PathBuf>,
+    #[arg(long, help = t::FIREWALL)]
+    pub firewall: bool,
     #[arg(long, default_value = "docs", value_parser = absolute, help = t::OUT)]
     pub out: PathBuf,
     #[arg(long, default_value = t::DEFAULT_TITLE, help = t::TITLE)]

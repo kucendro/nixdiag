@@ -13,7 +13,7 @@ wiki: build
     rm -rf .dev/docs
     ./target/debug/nixdiag \
       --facts "$facts" --repo tests/fixture \
-      --closures tests/fixture/closures.json \
+      --closures tests/fixture/closures.json --firewall \
       --title 'Example fleet' --out .dev/docs
     mdbook serve .dev/docs/wiki --open
 

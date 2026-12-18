@@ -14,6 +14,7 @@ github:kucendro/nixdiag` builds it for the flake in the current directory.
 | `--repo DIR`                          | the documented repo, for the module tree and `flake.lock`                                     |
 | `--out DIR`                           | output directory                                                                              |
 | `--closures FILE`                     | the `closures.json` that [`mkDocs { closures = true; }`](./build.md#closure-metrics) produces |
+| `--firewall`                          | add the [Firewall page](./topology.md#firewall)                                               |
 | `--title "my wiki"`                   | book title, used when seeding `book.toml`                                                     |
 | `--extra-page Runbooks=./runbooks.md` | copy a hand-written page in and link it, repeatable                                           |
 | `--extra-link Termux=termux.md`       | SUMMARY entry for a page another tool writes, repeatable                                      |

@@ -28,6 +28,7 @@ in
       fixture-docs = self.lib.mkDocs {
         inherit pkgs flake;
         buildWiki = false;
+        firewall = true;
         generated = 1790000000;
         revision = "0123abc";
       };

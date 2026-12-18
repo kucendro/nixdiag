@@ -28,6 +28,7 @@ pub struct RenderOpts {
     pub svg: bool,
     pub style: Style,
     pub closures: Option<Closures>,
+    pub firewall: bool,
 }
 
 pub fn render_all(facts: &Facts, opts: &RenderOpts) -> Result<()> {
@@ -74,6 +75,7 @@ pub fn render_all(facts: &Facts, opts: &RenderOpts) -> Result<()> {
             model: &model,
             lock: lock.as_ref(),
             closures: opts.closures.as_ref(),
+            firewall: opts.firewall,
         },
         &opts.wiki,
     )

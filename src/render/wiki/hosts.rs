@@ -33,7 +33,9 @@ impl Page for Hosts {
         let mut o = Vec::new();
         for (host, f) in &w.facts.hosts {
             let location = w.model.locations.get(host).map_or(NONE, String::as_str);
-            let findings = w.model.findings.get(host).map_or(0, Vec::len);
+            let findings = w
+                .firewall
+                .then(|| w.model.findings.get(host).map_or(0, Vec::len));
             match f {
                 Host::Nixos(n) => {
                     host_nixos(&mut o, host, n, location, findings, w.repo, w.closures)
@@ -55,7 +57,7 @@ fn host_nixos(
     host: &str,
     f: &NixosHost,
     location: &str,
-    findings: usize,
+    findings: Option<usize>,
     repo: &Repo,
     closures: Option<&Closures>,
 ) {
@@ -81,10 +83,9 @@ fn host_nixos(
         let closure = cs.hosts.get(host).map(|c| size_paths(&c.total()));
         rows.push([t::CLOSURE.into(), closure.unwrap_or(NOT_MEASURED.into())]);
     }
-    rows.push([
-        t::FIREWALL.into(),
-        link(&count(findings), &page::firewall(host)),
-    ]);
+    if let Some(n) = findings {
+        rows.push([t::FIREWALL.into(), link(&count(n), &page::firewall(host))]);
+    }
     rows.push([t::GATEWAY.into(), gateways(&f.network)]);
     rows.push([t::SERVICES_COUNT.into(), svcs.len().to_string()]);
     o.push(table(KV, rows));

@@ -43,6 +43,7 @@ pub struct Wiki<'a> {
     pub model: &'a Model,
     pub lock: Option<&'a Lock>,
     pub closures: Option<&'a Closures>,
+    pub firewall: bool,
 }
 
 pub struct WikiOpts {

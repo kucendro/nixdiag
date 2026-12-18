@@ -104,8 +104,9 @@ mesh networks and the internet stay outside.
 
 ## Firewall
 
-The firewall page lists, per host, what `networking.firewall` opens on every
-interface, on each one, and trusts, then what does not add up:
+The Firewall page, opt-in with `mkDocs { firewall = true; }`, lists per host
+what `networking.firewall` opens on every interface, on each one, and trusts,
+then what does not add up:
 
 - a port open that no unit, port or expose uses
 - an expose closed on every interface its scope reaches

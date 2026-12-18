@@ -3,6 +3,7 @@ pub const FACTS: &str = "facts.json path, or - for stdin";
 pub const REPO: &str = "Repo source";
 pub const CLOSURES: &str =
     "closures.json from `mkDocs { closures = true; }`, adding the Closures page";
+pub const FIREWALL: &str = "Add the Firewall page: open ports and findings per host";
 pub const OUT: &str = "Output directory";
 pub const TITLE: &str = "Wiki title";
 pub const DEFAULT_TITLE: &str = "Nixdiag wiki";
