@@ -226,22 +226,34 @@ pub mod services {
 
 pub mod endpoints {
     pub const TITLE: &str = "Endpoints";
-    pub const LOCK: &str = "🔒";
-    pub const HEAD: [&str; 6] = [LOCK, "Endpoint", "Port", "Scope", "Host", "Service"];
+    pub const HEAD: [&str; 3] = ["Host", "Service", "Reached at"];
     pub const HTTP: &str = "http";
     pub const HTTPS: &str = "https";
     pub const UDP: &str = "/udp";
 
-    pub fn link(name: &str, scheme: &str, port: &str) -> String {
-        format!("[`{name}`]({scheme}://{name}{port})")
+    pub const PUBLIC: &str = "## Public";
+    pub const VPN: &str = "## VPN";
+    pub const LAN: &str = "## LAN";
+    pub const UNKNOWN: &str = "## Reach unknown";
+
+    pub fn port(port: u32) -> String {
+        format!(":{port}")
+    }
+
+    pub fn url(scheme: &str, name: &str, port: &str) -> String {
+        format!("{scheme}://{name}{port}")
+    }
+
+    pub fn link(text: &str, url: &str) -> String {
+        format!("[`{text}`]({url})")
+    }
+
+    pub fn under(suffix: &str, names: &str) -> String {
+        format!("`*.{suffix}` {names}")
     }
 
     pub fn unnamed(host: &str, port: u32) -> String {
         format!("{host}:{port}")
-    }
-
-    pub fn hint() -> String {
-        format!("{LOCK} VPN")
     }
 }
 

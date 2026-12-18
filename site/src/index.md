@@ -34,7 +34,7 @@ Both are the two-host fixture, the [live demo](./demo.md).
 | `wiki/src/hosts.md` | fleet counts as tiles, each linking to its page, then one row per host |
 | `wiki/src/host-<host>.md` | one host: its counts as tiles, location, platform, users, default gateway, interfaces, services and their files, firewall rules and findings when the firewall page is on, closure treemap and largest paths when closures are measured, topology, module tree |
 | `wiki/src/services.md` | every service, the hosts running it, the file defining it |
-| `wiki/src/endpoints.md` | fqdn, port, scope, host, service; 🔒 marks what only the VPN (mesh) reaches |
+| `wiki/src/endpoints.md` | one table per reach (public, VPN, LAN): host, service and every address it answers on, a shared parent domain written once |
 | `wiki/src/firewall.md` | opt-in: one grid across hosts of firewalls left off, open ports nothing uses and trusted interfaces, then ports closed where a service needs them |
 | `wiki/src/inputs.md`, `inputs-timeline.svg` | every input with its rev and lock date, how many days each trails the newest, plus duplicate detection |
 | `wiki/src/closures.md`, `closures.svg`, `store-paths.svg` | opt-in: fleet sharing as tiles, closure size and store paths per host as stacked bars, declared packages beside the paths they pull in |
